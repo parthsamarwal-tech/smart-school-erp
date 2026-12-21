@@ -55,3 +55,35 @@ td input,td select{min-height:34px;padding:7px 9px}
 .sidebar{box-shadow:8px 0 28px #102a4310}
 @media(max-width:950px){.content{padding:24px 20px}.modal.wide{width:min(100%,760px)}}
 @media(max-width:650px){.content{padding:18px 14px}.content header{align-items:flex-start}.panel{padding:16px;border-radius:15px}.panel-head{gap:12px}.panel-head .primary{font-size:11px;padding:10px 12px}.modal-backdrop{padding:10px}.modal,.modal.wide{padding:18px;border-radius:16px;max-height:94vh}.modal .panel-head{top:-18px}.table-wrap{margin:12px -2px}.form-grid{gap:14px}.form-grid .primary{width:100%}}
+
+
+/* Student registration modal: grouped, accessible, responsive layout */
+.student-modal-backdrop{align-items:center}
+.student-modal{width:min(100%,900px)!important;max-height:94vh;overflow:auto;padding:0!important;gap:0!important;border-radius:22px!important}
+.student-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:26px 30px 22px;border-bottom:1px solid #e8eef4;background:linear-gradient(120deg,#f7fbfc,#fff)}
+.student-modal-head h3{font:800 23px Manrope;color:#173650;margin:5px 0}
+.student-modal-head p{font-size:12px;color:#74879b;margin:0}
+.student-kicker{font-size:9px;letter-spacing:1.5px;font-weight:800;color:#087e78}
+.student-form-section{padding:22px 30px;border-bottom:1px solid #edf1f5}
+.student-section-title{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.student-section-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#e7f5f3;color:#08766f;font:800 11px Manrope}
+.student-section-title h4{font:700 14px Manrope;color:#193b55;margin:0 0 4px}
+.student-section-title p{font-size:11px;color:#8292a3;margin:0}
+.student-form-section .form-grid{margin:0;gap:16px 18px}
+.student-form-section label{display:grid;gap:7px;font-size:11px;font-weight:700;color:#40576e}
+.student-form-section label em,.student-form-actions em{font-style:normal;color:#c34444}
+.student-form-section input,.student-form-section select{width:100%;min-height:44px;background:#fbfdff}
+.student-form-section input::placeholder{color:#a0adba}
+.student-form-section>label{margin:0 0 14px}
+.student-helper{font-size:11px;line-height:1.6;color:#71869a;background:#f6f9fb;border-radius:9px;padding:11px 13px;margin:12px 0 0}
+.student-fee-preview{margin:12px 0 0}
+.student-fee-preview table{min-width:0}
+.student-fee-preview .amount-cell{text-align:right;font-variant-numeric:tabular-nums}
+.frequency-pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#eef5f7;color:#526e82;font-size:10px;font-weight:700;text-transform:capitalize}
+.student-fee-preview tfoot th{background:#f5faf9;color:#155c57;font-size:11px}
+.student-form-actions{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 30px;background:#fff;border-top:1px solid #e8eef4;box-shadow:0 -8px 22px #17365008}
+.student-form-actions>span{font-size:10px;color:#8090a0}
+.student-form-actions>div{display:flex;align-items:center;gap:10px}
+.student-cancel{border:1px solid #dce5ed;background:#fff;color:#4b6278;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
+.student-save{min-width:210px}
+@media(max-width:650px){.student-modal{max-height:96vh!important;border-radius:16px!important}.student-modal-head{padding:20px 18px 16px}.student-form-section{padding:19px 18px}.student-form-section .form-grid{grid-template-columns:1fr}.student-form-actions{padding:13px 18px;align-items:stretch;flex-direction:column}.student-form-actions>div{width:100%}.student-form-actions>div button{flex:1}.student-save{min-width:0}.student-fee-preview table{min-width:460px}}
