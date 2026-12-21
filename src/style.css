@@ -87,3 +87,10 @@ td input,td select{min-height:34px;padding:7px 9px}
 .student-cancel{border:1px solid #dce5ed;background:#fff;color:#4b6278;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
 .student-save{min-width:210px}
 @media(max-width:650px){.student-modal{max-height:96vh!important;border-radius:16px!important}.student-modal-head{padding:20px 18px 16px}.student-form-section{padding:19px 18px}.student-form-section .form-grid{grid-template-columns:1fr}.student-form-actions{padding:13px 18px;align-items:stretch;flex-direction:column}.student-form-actions>div{width:100%}.student-form-actions>div button{flex:1}.student-save{min-width:0}.student-fee-preview table{min-width:460px}}
+
+.student-fee-mode{display:flex;gap:8px;margin:0 0 16px;padding:5px;background:#f1f5f8;border-radius:12px;width:max-content;max-width:100%}
+.student-fee-mode button{border:0;background:transparent;color:#61768a;border-radius:8px;padding:9px 13px;font-size:11px;font-weight:700;cursor:pointer}
+.student-fee-mode button.active{background:#fff;color:#08766f;box-shadow:0 2px 8px #18384b12}
+.student-fee-preview input,.student-fee-preview select{min-width:100px;min-height:36px;padding:7px 9px;font-size:11px}
+.student-fee-preview td{vertical-align:middle}
+@media(max-width:560px){.student-fee-mode{width:100%}.student-fee-mode button{flex:1;padding:9px 7px}}
