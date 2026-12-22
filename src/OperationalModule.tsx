@@ -50,6 +50,10 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
  const [allocation,setAllocation]=useState({student_id:'',route_id:'',pickup_point:'',dropoff_point:'',effective_from:new Date().toISOString().slice(0,10)})
  const [vehicleDraft,setVehicleDraft]=useState<Record<string,string>>({})
  const [automationJobs,setAutomationJobs]=useState<Record<string,any>[]>([])
+ const [promotion,setPromotion]=useState({student_id:'',to_class_id:'',to_section_id:'',academic_year:'',remarks:''})
+ const [promotionHistory,setPromotionHistory]=useState<Record<string,any>[]>([])
+ const [admissionApplications,setAdmissionApplications]=useState<Record<string,any>[]>([])
+ const [promotionStudents,setPromotionStudents]=useState<Record<string,any>[]>([])
  const [admissionConversion,setAdmissionConversion]=useState({enquiry_id:'',admission_no:'',class_id:'',dob:'',gender:'',portal_email:''})
  const [academicSessions,setAcademicSessions]=useState<Record<string,any>[]>([])
  const [academicClasses,setAcademicClasses]=useState<Record<string,any>[]>([])
@@ -63,6 +67,8 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
  const load=async()=>{
   if(!cfg||!schoolId)return
   if(['Hostel Blocks','Hostel Rooms','Hostel Allocation','Student Documents','Certificates'].includes(module)){const [s,b,r]=await Promise.all([client.from('students').select('id,admission_no,first_name,last_name').eq('school_id',schoolId).is('deleted_at',null).order('first_name'),client.from('hostel_blocks').select('id,name').eq('school_id',schoolId).eq('active',true).order('name'),client.from('hostel_rooms').select('id,block_id,room_no,capacity,monthly_fee').eq('school_id',schoolId).eq('active',true).order('room_no')]);const err=s.error||b.error||r.error;if(err)setError(err.message);setStudents(s.data||[]);setHostelBlocks(b.data||[]);setHostelRooms(r.data||[])}
+   if(module==='Admissions'){const {data,error}=await client.from('online_admission_applications').select('*').eq('school_id',schoolId).order('created_at',{ascending:false});if(error)setError(error.message);setAdmissionApplications(data||[])}
+   if(module==='Students'){const [s,cc,sc,h]=await Promise.all([client.from('students').select('id,admission_no,first_name,last_name,class_id,section_id').eq('school_id',schoolId).is('deleted_at',null).order('first_name'),client.from('classes').select('id,name').eq('school_id',schoolId).order('sort_order'),client.from('sections').select('id,name,class_id').order('name'),client.from('student_promotion_history').select('*').eq('school_id',schoolId).order('promoted_at',{ascending:false}).limit(100)]);const err=s.error||cc.error||sc.error||h.error;if(err)setError(err.message);setPromotionStudents(s.data||[]);setAcademicClasses(cc.data||[]);setAcademicSections(sc.data||[]);setPromotionHistory(h.data||[])}
    if(module==='Certificates'){const {data,error}=await client.from('students').select('id,admission_no,first_name,last_name').eq('school_id',schoolId).is('deleted_at',null).order('first_name');if(error)setError(error.message);setStudents(data||[])}
    if(module==='Academics'){
    const [ss,cc,sc,su]=await Promise.all([client.from('academic_sessions').select('*').eq('school_id',schoolId).order('starts_on',{ascending:false}),client.from('classes').select('*').eq('school_id',schoolId).order('sort_order'),client.from('sections').select('id,class_id,name').order('name'),client.from('subjects').select('*').eq('school_id',schoolId).order('name')])
