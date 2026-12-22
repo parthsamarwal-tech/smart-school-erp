@@ -17,6 +17,7 @@ export default function ParentQueries({ mode, email, schoolId = '' }: { mode: 'p
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [responseDraft, setResponseDraft] = useState<Record<string, string>>({})
 
   const load = useCallback(async () => {
     if (!db) { setError('Supabase configuration is missing.'); return }
@@ -89,6 +90,18 @@ export default function ParentQueries({ mode, email, schoolId = '' }: { mode: 'p
     setBusy(false)
   }
 
+  const saveResponse = async (id: string) => {
+    if (!db || mode !== 'staff') return
+    const response = (responseDraft[id] ?? queries.find(q => q.id === id)?.staff_response ?? '').trim()
+    if (!response) { setError('Enter a response before saving.'); return }
+    setBusy(true); setError(''); setNotice('')
+    const { data: auth } = await db.auth.getUser()
+    const { error: saveError } = await db.from('parent_queries').update({ staff_response: response, responded_at: new Date().toISOString(), responded_by: auth.user?.id ?? null }).eq('id', id).eq('school_id', schoolId)
+    if (saveError) setError(saveError.message)
+    else { setNotice('School response saved and visible in the parent portal.'); await load() }
+    setBusy(false)
+  }
+
   const visible = queries.filter(q => filter === 'all' || q.status === filter)
   const parentName = (id: string) => parents.find(x => x.id === id)?.full_name || 'Parent'
   const studentName = (id: string) => { const s = students.find(x => x.id === id); return s ? [s.first_name, s.last_name].filter(Boolean).join(' ') + (s.admission_no ? ' · ' + s.admission_no : '') : 'General query' }
@@ -106,8 +119,8 @@ export default function ParentQueries({ mode, email, schoolId = '' }: { mode: 'p
       <label>Description<textarea required rows={3} maxLength={4000} value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} placeholder="Describe your request"/></label>
       <button className="primary" disabled={busy || !parents.length}>{busy ? 'Submitting…' : 'Submit query'}</button>
     </form>}
-    <div className="table-wrap"><table><thead><tr><th>Created</th>{mode === 'staff' && <th>Parent</th>}<th>Student</th><th>Subject</th><th>Priority</th><th>Status</th></tr></thead><tbody>
-      {visible.map(q => <tr key={q.id}><td>{q.created_at ? new Date(q.created_at).toLocaleDateString() : '—'}</td>{mode === 'staff' && <td>{parentName(q.parent_id)}</td>}<td>{studentName(q.student_id)}</td><td><strong>{q.subject}</strong><div className="muted">{q.description}</div></td><td>{q.priority}</td><td>{mode === 'staff' ? <select disabled={busy} value={q.status} onChange={e => void updateStatus(q.id, e.target.value)}>{statuses.map(s => <option key={s} value={s}>{s.replaceAll('_', ' ')}</option>)}</select> : <span className="status">{String(q.status).replaceAll('_', ' ')}</span>}</td></tr>)}
+    <div className="table-wrap"><table><thead><tr><th>Created</th>{mode === 'staff' && <th>Parent</th>}<th>Student</th><th>Subject</th><th>Priority</th><th>Status</th><th>School response</th></tr></thead><tbody>
+      {visible.map(q => <tr key={q.id}><td>{q.created_at ? new Date(q.created_at).toLocaleDateString() : '—'}</td>{mode === 'staff' && <td>{parentName(q.parent_id)}</td>}<td>{studentName(q.student_id)}</td><td><strong>{q.subject}</strong><div className="muted">{q.description}</div></td><td>{q.priority}</td><td>{mode === 'staff' ? <select disabled={busy} value={q.status} onChange={e => void updateStatus(q.id, e.target.value)}>{statuses.map(s => <option key={s} value={s}>{s.replaceAll('_', ' ')}</option>)}</select> : <span className="status">{String(q.status).replaceAll('_', ' ')}</span>}</td><td>{mode === 'staff' ? <><textarea rows={2} maxLength={4000} value={responseDraft[q.id] ?? q.staff_response ?? ''} onChange={e => setResponseDraft(d => ({ ...d, [q.id]: e.target.value }))} placeholder="Write response to parent"/><button type="button" className="secondary" disabled={busy} onClick={() => void saveResponse(q.id)}>Save response</button></> : <><div>{q.staff_response || 'Awaiting school response'}</div>{q.responded_at && <small className="muted">Responded {new Date(q.responded_at).toLocaleString()}</small>}</>}</td></tr>)}
     </tbody></table></div>
     {!visible.length && <p className="empty">{mode === 'parent' ? 'No support queries yet. Submit a query above when you need help.' : 'No parent queries match this filter.'}</p>}
   </section>
