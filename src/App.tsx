@@ -18,7 +18,7 @@ const blankStudent = {admission_no:'',first_name:'',last_name:'',dob:'',gender:'
 const blankFee = {name:'',class_id:'',heads:[{fee_head:'Tuition Fee',amount:'',frequency:'monthly'},{fee_head:'Admission Fee',amount:'',frequency:'annual'}]}
 
 function ParentPortalView({email}:{email:string}){
- const [children,setChildren]=useState<any[]>([]),[hw,setHw]=useState<any[]>([]),[ptm,setPtm]=useState<any[]>([]),[inv,setInv]=useState<any[]>([]),[err,setErr]=useState(''),[busy,setBusy]=useState(true)
+ const [children,setChildren]=useState<any[]>([]),[hw,setHw]=useState<any[]>([]),[ptm,setPtm]=useState<any[]>([]),[inv,setInv]=useState<any[]>([]),[attendance,setAttendance]=useState<any[]>([]),[results,setResults]=useState<any[]>([]),[err,setErr]=useState(''),[busy,setBusy]=useState(true)
  useEffect(()=>{let ok=true;void(async()=>{
   if(!supabase){setErr('Supabase configuration is missing.');setBusy(false);return}
   const {data:p,error:pe}=await supabase.from('parents').select('id').ilike('email',email)
@@ -28,31 +28,61 @@ function ParentPortalView({email}:{email:string}){
   const {data:l,error:le}=await supabase.from('student_guardians').select('student_id').in('parent_id',parentIds)
   if(le){if(ok){setErr(le.message);setBusy(false)}return}
   const ids=[...new Set((l||[]).map(x=>x.student_id).filter(Boolean))]
-  if(!ids.length){if(ok){setChildren([]);setHw([]);setPtm([]);setInv([]);setBusy(false)}return}
+  if(!ids.length){if(ok){setChildren([]);setHw([]);setPtm([]);setInv([]);setAttendance([]);setResults([]);setBusy(false)}return}
   const {data:s,error:se}=await supabase.from('students').select('id,admission_no,first_name,last_name,class_id,school_id').in('id',ids).is('deleted_at',null)
   if(se){if(ok){setErr(se.message);setBusy(false)}return}
   const childRows=s||[]
   const homeworkResults=await Promise.all(childRows.filter(x=>x.class_id).map(x=>supabase.from('homework').select('id,title,description,due_date,class_id,school_id').eq('school_id',x.school_id).eq('class_id',x.class_id).order('due_date')))
-  const [m,i]=await Promise.all([
+  const [m,i,a,r]=await Promise.all([
    supabase.from('ptm_meetings').select('id,student_id,starts_at,ends_at,status,notes').in('student_id',ids).order('starts_at'),
-   supabase.from('fee_invoices').select('id,student_id,invoice_no,due_date,total,paid,status').in('student_id',ids).order('created_at',{ascending:false})
+   supabase.from('fee_invoices').select('id,student_id,invoice_no,due_date,total,paid,status').in('student_id',ids).order('created_at',{ascending:false}),
+   supabase.from('attendance').select('id,student_id,attendance_date,status').in('student_id',ids).order('attendance_date',{ascending:false}).limit(180),
+   supabase.from('exam_marks').select('id,student_id,exam_id,subject_id,max_marks,marks_obtained,remarks').in('student_id',ids).order('created_at',{ascending:false})
   ])
   if(!ok)return
-  const failure=homeworkResults.find(x=>x.error)?.error||m.error||i.error
+  const failure=homeworkResults.find(x=>x.error)?.error||m.error||i.error||a.error||r.error
   if(failure)setErr(failure.message)
   setChildren(childRows)
   setHw([...new Map(homeworkResults.flatMap(x=>x.data||[]).map(x=>[x.id,x])).values()])
-  setPtm(m.data||[]);setInv(i.data||[]);setBusy(false)
+  setPtm(m.data||[]);setInv(i.data||[]);setAttendance(a.data||[]);setResults(r.data||[]);setBusy(false)
  })();return()=>{ok=false}},[email])
  return <section className="panel"><h3>Parent / guardian portal</h3><p className="muted">Family information for {email}</p>{err&&<p className="error">{err}</p>}{busy?<p>Loading family workspace…</p>:<>
   <h4>My children</h4><div className="table-wrap"><table><thead><tr><th>Admission No.</th><th>Student</th><th>Class ID</th></tr></thead><tbody>{children.map(x=><tr key={x.id}><td>{x.admission_no}</td><td>{x.first_name} {x.last_name||''}</td><td>{x.class_id||'—'}</td></tr>)}</tbody></table></div>
+  <h4>Attendance</h4><div className="table-wrap"><table><thead><tr><th>Student</th><th>Date</th><th>Status</th></tr></thead><tbody>{attendance.map(x=><tr key={x.id}><td>{children.find(c=>c.id===x.student_id)?.first_name||'Student'}</td><td>{x.attendance_date}</td><td>{x.status}</td></tr>)}</tbody></table></div>{!attendance.length&&<p className="empty">No attendance records available.</p>}
+  <h4>Published examination results</h4><div className="table-wrap"><table><thead><tr><th>Student</th><th>Exam ID</th><th>Subject ID</th><th>Marks</th><th>Maximum</th><th>Percentage</th><th>Remarks</th></tr></thead><tbody>{results.map(x=><tr key={x.id}><td>{children.find(c=>c.id===x.student_id)?.first_name||'Student'}</td><td>{x.exam_id}</td><td>{x.subject_id||'—'}</td><td>{x.marks_obtained}</td><td>{x.max_marks}</td><td>{Number(x.max_marks)>0?((Number(x.marks_obtained)/Number(x.max_marks))*100).toFixed(1)+'%':'—'}</td><td>{x.remarks||'—'}</td></tr>)}</tbody></table></div>{!results.length&&<p className="empty">No published results available.</p>}
   <h4>Homework</h4><div className="table-wrap"><table><thead><tr><th>Title</th><th>Due</th><th>Description</th></tr></thead><tbody>{hw.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.due_date||'—'}</td><td>{x.description||'—'}</td></tr>)}</tbody></table></div>
   <h4>PTM schedule</h4><div className="table-wrap"><table><thead><tr><th>Student</th><th>Starts</th><th>Ends</th><th>Status</th></tr></thead><tbody>{ptm.map(x=><tr key={x.id}><td>{children.find(c=>c.id===x.student_id)?.first_name||'Student'}</td><td>{new Date(x.starts_at).toLocaleString()}</td><td>{new Date(x.ends_at).toLocaleString()}</td><td>{x.status}</td></tr>)}</tbody></table></div>
   <h4>Fee invoices</h4><div className="table-wrap"><table><thead><tr><th>Invoice</th><th>Due</th><th>Total</th><th>Paid</th><th>Status</th></tr></thead><tbody>{inv.map(x=><tr key={x.id}><td>{x.invoice_no}</td><td>{x.due_date}</td><td>₹{x.total}</td><td>₹{x.paid}</td><td>{x.status}</td></tr>)}</tbody></table></div>
  </>}</section>
 }
-function StudentPortalView({email}:{email:string}){const [s,setS]=useState<any>(null),[hw,setHw]=useState<any[]>([]),[ptm,setPtm]=useState<any[]>([]),[inv,setInv]=useState<any[]>([]),[fees,setFees]=useState<any[]>([]),[err,setErr]=useState(''),[busy,setBusy]=useState(true);useEffect(()=>{let ok=true;void(async()=>{const {data:x,error:e}=await supabase!.from('students').select('id,school_id,admission_no,first_name,last_name,class_id').ilike('portal_email',email).is('deleted_at',null).maybeSingle();if(e||!x){if(ok){setErr(e?.message||'Student email is not linked by the school.');setBusy(false)}return}const [h,m,i,f]=await Promise.all([x.class_id?supabase!.from('homework').select('id,title,description,due_date').eq('school_id',x.school_id).eq('class_id',x.class_id).order('due_date'):Promise.resolve({data:[],error:null}),supabase!.from('ptm_meetings').select('id,starts_at,ends_at,status,notes').eq('student_id',x.id).order('starts_at'),supabase!.from('fee_invoices').select('id,invoice_no,due_date,total,paid,status').eq('student_id',x.id).order('created_at',{ascending:false}),supabase!.from('student_fee_items').select('id,fee_head,amount,frequency').eq('student_id',x.id)]);if(!ok)return;const q=h.error||m.error||i.error||f.error;if(q)setErr(q.message);setS(x);setHw(h.data||[]);setPtm(m.data||[]);setInv(i.data||[]);setFees(f.data||[]);setBusy(false)})();return()=>{ok=false}},[email]);return <section className="panel"><h3>Student portal</h3><p className="muted">Personal school workspace · {email}</p>{err&&<p className="error">{err}</p>}{busy?<p>Loading…</p>:s&&<><h4>{s.first_name} {s.last_name||''} · {s.admission_no}</h4><h4>Homework</h4><div className="table-wrap"><table><thead><tr><th>Title</th><th>Due</th><th>Description</th></tr></thead><tbody>{hw.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.due_date||'—'}</td><td>{x.description||'—'}</td></tr>)}</tbody></table></div><h4>PTM</h4><div className="table-wrap"><table><thead><tr><th>Starts</th><th>Ends</th><th>Status</th><th>Notes</th></tr></thead><tbody>{ptm.map(x=><tr key={x.id}><td>{new Date(x.starts_at).toLocaleString()}</td><td>{new Date(x.ends_at).toLocaleString()}</td><td>{x.status}</td><td>{x.notes||'—'}</td></tr>)}</tbody></table></div><h4>Individual fee structure</h4><div className="table-wrap"><table><thead><tr><th>Fee head</th><th>Frequency</th><th>Amount</th></tr></thead><tbody>{fees.map(x=><tr key={x.id}><td>{x.fee_head}</td><td>{x.frequency}</td><td>₹{x.amount}</td></tr>)}</tbody></table></div><h4>Invoices</h4><div className="table-wrap"><table><thead><tr><th>Invoice</th><th>Due</th><th>Total</th><th>Paid</th><th>Status</th></tr></thead><tbody>{inv.map(x=><tr key={x.id}><td>{x.invoice_no}</td><td>{x.due_date}</td><td>₹{x.total}</td><td>₹{x.paid}</td><td>{x.status}</td></tr>)}</tbody></table></div></>}</section>}
-
+function StudentPortalView({email}:{email:string}){
+ const [s,setS]=useState<any>(null),[hw,setHw]=useState<any[]>([]),[ptm,setPtm]=useState<any[]>([]),[inv,setInv]=useState<any[]>([]),[fees,setFees]=useState<any[]>([]),[attendance,setAttendance]=useState<any[]>([]),[results,setResults]=useState<any[]>([]),[err,setErr]=useState(''),[busy,setBusy]=useState(true)
+ useEffect(()=>{let ok=true;void(async()=>{
+  if(!supabase){setErr('Supabase configuration is missing.');setBusy(false);return}
+  const {data:x,error:e}=await supabase.from('students').select('id,school_id,admission_no,first_name,last_name,class_id').ilike('portal_email',email).is('deleted_at',null).maybeSingle()
+  if(e||!x){if(ok){setErr(e?.message||'Student email is not linked by the school.');setBusy(false)}return}
+  const [h,m,i,f,a,r]=await Promise.all([
+   x.class_id?supabase.from('homework').select('id,title,description,due_date').eq('school_id',x.school_id).eq('class_id',x.class_id).order('due_date'):Promise.resolve({data:[],error:null}),
+   supabase.from('ptm_meetings').select('id,starts_at,ends_at,status,notes').eq('student_id',x.id).order('starts_at'),
+   supabase.from('fee_invoices').select('id,invoice_no,due_date,total,paid,status').eq('student_id',x.id).order('created_at',{ascending:false}),
+   supabase.from('student_fee_items').select('id,fee_head,amount,frequency').eq('student_id',x.id),
+   supabase.from('attendance').select('id,attendance_date,status').eq('student_id',x.id).order('attendance_date',{ascending:false}).limit(90),
+   supabase.from('exam_marks').select('id,exam_id,subject_id,max_marks,marks_obtained,remarks').eq('student_id',x.id).order('created_at',{ascending:false})
+  ])
+  if(!ok)return
+  const q=h.error||m.error||i.error||f.error||a.error||r.error;if(q)setErr(q.message)
+  setS(x);setHw(h.data||[]);setPtm(m.data||[]);setInv(i.data||[]);setFees(f.data||[]);setAttendance(a.data||[]);setResults(r.data||[]);setBusy(false)
+ })();return()=>{ok=false}},[email])
+ return <section className="panel"><h3>Student portal</h3><p className="muted">Personal school workspace · {email}</p>{err&&<p className="error">{err}</p>}{busy?<p>Loading…</p>:s&&<>
+  <h4>{s.first_name} {s.last_name||''} · {s.admission_no}</h4>
+  <h4>Attendance</h4><div className="table-wrap"><table><thead><tr><th>Date</th><th>Status</th></tr></thead><tbody>{attendance.map(x=><tr key={x.id}><td>{x.attendance_date}</td><td>{x.status}</td></tr>)}</tbody></table></div>{!attendance.length&&<p className="empty">No attendance records available.</p>}
+  <h4>Published examination results</h4><div className="table-wrap"><table><thead><tr><th>Exam ID</th><th>Subject ID</th><th>Marks</th><th>Maximum</th><th>Percentage</th><th>Remarks</th></tr></thead><tbody>{results.map(x=><tr key={x.id}><td>{x.exam_id}</td><td>{x.subject_id||'—'}</td><td>{x.marks_obtained}</td><td>{x.max_marks}</td><td>{Number(x.max_marks)>0?((Number(x.marks_obtained)/Number(x.max_marks))*100).toFixed(1)+'%':'—'}</td><td>{x.remarks||'—'}</td></tr>)}</tbody></table></div>{!results.length&&<p className="empty">No published results available.</p>}
+  <h4>Homework</h4><div className="table-wrap"><table><thead><tr><th>Title</th><th>Due</th><th>Description</th></tr></thead><tbody>{hw.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.due_date||'—'}</td><td>{x.description||'—'}</td></tr>)}</tbody></table></div>
+  <h4>PTM</h4><div className="table-wrap"><table><thead><tr><th>Starts</th><th>Ends</th><th>Status</th><th>Notes</th></tr></thead><tbody>{ptm.map(x=><tr key={x.id}><td>{new Date(x.starts_at).toLocaleString()}</td><td>{new Date(x.ends_at).toLocaleString()}</td><td>{x.status}</td><td>{x.notes||'—'}</td></tr>)}</tbody></table></div>
+  <h4>Individual fee structure</h4><div className="table-wrap"><table><thead><tr><th>Fee head</th><th>Frequency</th><th>Amount</th></tr></thead><tbody>{fees.map(x=><tr key={x.id}><td>{x.fee_head}</td><td>{x.frequency}</td><td>₹{x.amount}</td></tr>)}</tbody></table></div>
+  <h4>Invoices</h4><div className="table-wrap"><table><thead><tr><th>Invoice</th><th>Due</th><th>Total</th><th>Paid</th><th>Status</th></tr></thead><tbody>{inv.map(x=><tr key={x.id}><td>{x.invoice_no}</td><td>{x.due_date}</td><td>₹{x.total}</td><td>₹{x.paid}</td><td>{x.status}</td></tr>)}</tbody></table></div>
+ </>}</section>
+}
 export default function App() {
  const [session,setSession]=useState<any>(null),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[active,setActive]=useState<ModuleName>('Dashboard'),[authMode,setAuthMode]=useState<'login'|'reset'|'update'>('login')
  const [schools,setSchools]=useState<School[]>([]),[schoolId,setSchoolId]=useState(''),[role,setRole]=useState(''),[students,setStudents]=useState<Student[]>([]),[fees,setFees]=useState<Fee[]>([]),[classes,setClasses]=useState<any[]>([]),[loading,setLoading]=useState(false)
