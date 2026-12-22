@@ -98,7 +98,7 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
  const load=async()=>{
   if(!cfg||!schoolId)return
   if(module==='Vendor GST & TDS'){
-   const [v,po,inv,tds,pi]=await Promise.all([
+   const [v,po,inv,tds,pi,inventory]=await Promise.all([
     client.from('vendors').select('id,vendor_name,gstin,pan,default_tds_section,tax_registration_no').eq('school_id',schoolId).order('vendor_name'),
     client.from('purchase_orders').select('id,po_number,status,amount,vendor_id').eq('school_id',schoolId).in('status',['approved','partially_received','received']).order('created_at',{ascending:false}),
     client.from('purchase_invoices').select('id,invoice_number,invoice_date,vendor_id,purchase_order_id,taxable_amount,cgst_amount,sgst_amount,igst_amount,total_amount,status').eq('school_id',schoolId).order('invoice_date',{ascending:false}),
@@ -107,7 +107,7 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
     client.from('inventory_items').select('id,item_name,sku').eq('school_id',schoolId).order('item_name')
    ]);
    const err=v.error||po.error||inv.error||tds.error||pi.error;if(err)setError(err.message);
-   setVendors(v.data||[]);setPurchaseOrders(po.data||[]);setGstInvoices(inv.data||[]);setTdsRows(tds.data||[]);setPurchaseOrderItems(pi.data||[]);setInventoryChoices([]);
+   setVendors(v.data||[]);setPurchaseOrders(po.data||[]);setGstInvoices(inv.data||[]);setTdsRows(tds.data||[]);setPurchaseOrderItems(pi.data||[]);setInventoryChoices(inventory.data||[]);
   }
   if(['Vendor Outstanding Report','Purchase Register Report','Monthly Expense Analytics'].includes(module)){
    const [po,pay,tx,v]=await Promise.all([
