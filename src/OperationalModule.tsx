@@ -40,6 +40,8 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
  const [academicSessions,setAcademicSessions]=useState<Record<string,any>[]>([])
  const [academicClasses,setAcademicClasses]=useState<Record<string,any>[]>([])
  const [academicSections,setAcademicSections]=useState<Record<string,any>[]>([])
+ const [timetableLookups,setTimetableLookups]=useState({classes:[] as Record<string,any>[],sections:[] as Record<string,any>[],subjects:[] as Record<string,any>[],teachers:[] as Record<string,any>[]})
+ const [timetableDraft,setTimetableDraft]=useState({class_id:'',section_id:'',subject_id:'',teacher_employee_id:'',weekday:'1',starts_at:'09:00',ends_at:'09:45',room:''})
  const [academicDraft,setAcademicDraft]=useState({session_name:'',starts_on:'',ends_on:'',class_name:'',sort_order:'0',section_class_id:'',section_name:''})
  const [error,setError]=useState('')
  const [notice,setNotice]=useState('')
@@ -50,6 +52,10 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
    const [ss,cc,sc,su]=await Promise.all([client.from('academic_sessions').select('*').eq('school_id',schoolId).order('starts_on',{ascending:false}),client.from('classes').select('*').eq('school_id',schoolId).order('sort_order'),client.from('sections').select('id,class_id,name').order('name'),client.from('subjects').select('*').eq('school_id',schoolId).order('name')])
    const failure=ss.error||cc.error||sc.error||su.error;if(failure)setError(failure.message)
    setAcademicSessions(ss.data||[]);setAcademicClasses(cc.data||[]);setAcademicSections(sc.data||[]);setRows(su.data||[])
+  }else if(module==='Timetable'){
+   const [cc,sc,su,te,tt]=await Promise.all([client.from('classes').select('id,name').eq('school_id',schoolId).order('sort_order'),client.from('sections').select('id,class_id,name').order('name'),client.from('subjects').select('id,name,class_id').eq('school_id',schoolId).order('name'),client.from('employees').select('id,full_name,employee_no').eq('school_id',schoolId).eq('status','active').order('full_name'),client.from('timetable_entries').select('*').eq('school_id',schoolId).order('weekday').order('starts_at')])
+   const failure=cc.error||sc.error||su.error||te.error||tt.error;if(failure)setError(failure.message)
+   setTimetableLookups({classes:cc.data||[],sections:sc.data||[],subjects:su.data||[],teachers:te.data||[]});setRows(tt.data||[])
   }else{
    const {data,error}=await client.from(cfg.table).select('*').eq('school_id',schoolId).order('created_at',{ascending:false})
    if(error)setError(error.message);else setRows(data||[])
@@ -87,6 +93,16 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
    result=await client.from('sections').insert({class_id:academicDraft.section_class_id,name:academicDraft.section_name.trim()})
   }else{setError('Fill one complete session, class, or section form.');setBusy(false);return}
   if(result.error)setError(result.error.message);else{setAcademicDraft({session_name:'',starts_on:'',ends_on:'',class_name:'',sort_order:'0',section_class_id:'',section_name:''});setNotice('Academic master record created.');await load()}setBusy(false)
+ }
+ const saveTimetable=async(e:FormEvent)=>{
+  e.preventDefault()
+  if(!timetableDraft.class_id||!timetableDraft.starts_at||!timetableDraft.ends_at){setError('Class and period times are required.');return}
+  if(timetableDraft.ends_at<=timetableDraft.starts_at){setError('Period end time must be after start time.');return}
+  const section=timetableLookups.sections.find(x=>x.id===timetableDraft.section_id)
+  if(section&&section.class_id!==timetableDraft.class_id){setError('Selected section does not belong to selected class.');return}
+  setBusy(true);setError('')
+  const {error}=await client.from('timetable_entries').insert({school_id:schoolId,class_id:timetableDraft.class_id,section_id:timetableDraft.section_id||null,subject_id:timetableDraft.subject_id||null,teacher_employee_id:timetableDraft.teacher_employee_id||null,weekday:Number(timetableDraft.weekday),starts_at:timetableDraft.starts_at,ends_at:timetableDraft.ends_at,room:timetableDraft.room.trim()||null})
+  if(error)setError(error.message);else{setTimetableDraft({class_id:'',section_id:'',subject_id:'',teacher_employee_id:'',weekday:'1',starts_at:'09:00',ends_at:'09:45',room:''});setNotice('Timetable period saved. Database conflict validation is active.');await load()}setBusy(false)
  }
  const issueBook=async(e:FormEvent)=>{e.preventDefault();if(!issue.book_id||!issue.student_id||!issue.due_on){setError('Select a book, student and due date.');return}setBusy(true);setError('');const {error}=await client.rpc('school_issue_library_book',{p_school_id:schoolId,p_book_id:issue.book_id,p_student_id:issue.student_id,p_due_on:issue.due_on});if(error)setError(error.message);else{setNotice('Book issued successfully.');setIssue({book_id:'',student_id:'',due_on:''});await load()}setBusy(false)}
  const returnBook=async(id:string)=>{setBusy(true);setError('');const {error}=await client.rpc('school_return_library_book',{p_school_id:schoolId,p_issue_id:id,p_fine:Number(returnFine[id]||0)});if(error)setError(error.message);else{setNotice('Book return recorded.');await load()}setBusy(false)}
