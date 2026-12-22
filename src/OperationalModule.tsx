@@ -11,7 +11,7 @@ const configs: Record<string, { table: string; title: string; fields: Field[]; c
   Transport: { table: 'transport_routes', title: 'Transport routes', fields: [{key:'route_name',label:'Route name',required:true},{key:'route_code',label:'Route code'},{key:'monthly_fee',label:'Monthly fee',type:'number'}], columns:['route_name','route_code','monthly_fee','active'] },
   Library: { table: 'library_books', title: 'Library catalogue', fields: [{key:'title',label:'Book title',required:true},{key:'isbn',label:'ISBN'},{key:'author',label:'Author'},{key:'category',label:'Category'},{key:'copies_total',label:'Total copies',type:'number',required:true}], columns:['title','isbn','author','category','copies_total','copies_available'] },
   Accounts: { table: 'account_transactions', title: 'Cashbook transactions', fields: [{key:'txn_date',label:'Transaction date',type:'date',required:true},{key:'direction',label:'Direction (income/expense)',required:true},{key:'category',label:'Category',required:true},{key:'description',label:'Description'},{key:'amount',label:'Amount',type:'number',required:true},{key:'payment_method',label:'Payment method'},{key:'reference',label:'Reference'}], columns:['txn_date','direction','category','description','amount','payment_method','reference'] },
-  'HR & Payroll': { table: 'payroll_records', title: 'Payroll register', fields: [{key:'employee_id',label:'Employee ID (UUID)',required:true},{key:'pay_month',label:'Pay month',type:'date',required:true},{key:'basic',label:'Basic salary',type:'number',required:true},{key:'allowances',label:'Allowances',type:'number'},{key:'deductions',label:'Deductions',type:'number'},{key:'status',label:'Status',required:false}], columns:['employee_id','pay_month','basic','allowances','deductions','status','paid_on'] },
+  'HR & Payroll': { table: 'payroll_records', title: 'Payroll register', fields: [{key:'employee_id',label:'Employee ID (UUID)',required:true},{key:'pay_month',label:'Pay month',type:'date',required:true},{key:'basic',label:'Basic salary',type:'number',required:true},{key:'allowances',label:'Allowances',type:'number'},{key:'deductions',label:'Deductions',type:'number'},{key:'status',label:'Status',required:false}], columns:['employee_id','pay_month','basic','allowances','deductions','net_salary','status','paid_on'] },
   Inventory: { table: 'inventory_items', title: 'Inventory stock', fields: [{key:'item_name',label:'Item name',required:true},{key:'sku',label:'SKU'},{key:'unit',label:'Unit',required:true},{key:'quantity',label:'Opening quantity',type:'number'},{key:'reorder_level',label:'Reorder level',type:'number'},{key:'unit_cost',label:'Unit cost',type:'number'}], columns:['item_name','sku','unit','quantity','reorder_level','unit_cost'] },
   'AI Automation': { table: 'automation_rules', title: 'Automation rules', fields: [{key:'name',label:'Rule name',required:true},{key:'trigger_event',label:'Trigger event',required:true},{key:'channel',label:'Channel (in_app/email/sms/whatsapp)',required:true}], columns:['name','trigger_event','channel','enabled','created_at'] }
 }
@@ -21,6 +21,7 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
  const [rows,setRows]=useState<Record<string,any>[]>([])
  const [draft,setDraft]=useState<Record<string,string>>({})
  const [students,setStudents]=useState<Record<string,any>[]>([])
+ const [payrollEmployees,setPayrollEmployees]=useState<Record<string,any>[]>([])
  const [exams,setExams]=useState<Record<string,any>[]>([])
  const [examSessions,setExamSessions]=useState<Record<string,any>[]>([])
  const [examSubjects,setExamSubjects]=useState<Record<string,any>[]>([])
@@ -65,7 +66,8 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
    const {data,error}=await client.from(cfg.table).select('*').eq('school_id',schoolId).order('created_at',{ascending:false})
    if(error)setError(error.message);else setRows(data||[])
   }
-  if(module==='Library'){
+  if(module==='HR & Payroll'){const {data,error}=await client.from('employees').select('id,employee_no,full_name,department,designation').eq('school_id',schoolId).eq('status','active').order('full_name');if(error)setError(error.message);setPayrollEmployees(data||[])}
+   if(module==='Library'){
    const [b,s,i]=await Promise.all([client.from('library_books').select('id,title,copies_available,copies_total').eq('school_id',schoolId).order('title'),client.from('students').select('id,admission_no,first_name,last_name').eq('school_id',schoolId).order('first_name'),client.from('library_issues').select('id,book_id,student_id,issued_on,due_on,returned_on,fine_amount').eq('school_id',schoolId).order('issued_on',{ascending:false})])
    if(b.error||s.error||i.error)setError(b.error?.message||s.error?.message||i.error?.message||'Library data could not load')
    setBooks(b.data||[]);setStudents(s.data||[]);setIssues(i.data||[])
@@ -80,7 +82,7 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
  const save=async(e:FormEvent)=>{
   e.preventDefault();if(!cfg||!schoolId)return
   const payload:Record<string,any>={school_id:schoolId}
-  for(const f of cfg.fields){const value=draft[f.key];if(value!==undefined&&value!=='')payload[f.key]=f.type==='number'?Number(value):value}if(cfg.table==='payroll_records')payload.status='draft';
+  for(const f of cfg.fields){const value=draft[f.key];if(value!==undefined&&value!=='')payload[f.key]=f.type==='number'?Number(value):value}if(cfg.table==='payroll_records'){payload.status='draft';const month=String(payload.pay_month||'');if(month)payload.pay_month=month.slice(0,7)+'-01';if(Number(payload.basic||0)+Number(payload.allowances||0)<Number(payload.deductions||0)){setError('Deductions cannot exceed basic salary plus allowances.');return}}
   if(cfg.table==='automation_rules')payload.enabled=false;
   if(cfg.table==='library_books'){const n=Number(payload.copies_total);if(!Number.isInteger(n)||n<0){setError('Total copies must be a non-negative whole number.');return}payload.copies_available=n}
   setBusy(true);setError('');const {error}=await client.from(cfg.table).insert(payload)
