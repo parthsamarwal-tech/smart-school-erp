@@ -28,6 +28,8 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
  const [rows,setRows]=useState<Record<string,any>[]>([])
  const [draft,setDraft]=useState<Record<string,string>>({})
  const [students,setStudents]=useState<Record<string,any>[]>([])
+ const [hostelBlocks,setHostelBlocks]=useState<Record<string,any>[]>([])
+ const [hostelRooms,setHostelRooms]=useState<Record<string,any>[]>([])
  const [documentFile,setDocumentFile]=useState<File|null>(null)
  const [payrollEmployees,setPayrollEmployees]=useState<Record<string,any>[]>([])
  const [exams,setExams]=useState<Record<string,any>[]>([])
