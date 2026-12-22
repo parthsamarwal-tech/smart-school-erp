@@ -169,7 +169,7 @@ export default function App() {
  }
  const createStudent=async(e:React.FormEvent)=>{e.preventDefault();if(!supabase||!schoolId)return;setBusy(true);setError('')
   const validFeeRows=fee.heads.filter(h=>h.fee_head.trim()&&Number.isFinite(Number(h.amount))&&Number(h.amount)>0)
-  const {data:newStudent,error:studentError}=await supabase.from('students').insert({school_id:schoolId,first_name:student.first_name.trim(),last_name:student.last_name.trim()||null,dob:student.dob||null,gender:student.gender||null,class_id:student.class_id||null,fee_structure_id:null,portal_email:student.portal_email.trim().toLowerCase()||null}).select('id').single()
+  const {data:newStudent,error:studentError}=await supabase.from('students').insert({school_id:schoolId,first_name:student.first_name.trim(),last_name:student.last_name.trim()||null,dob:student.dob||null,gender:student.gender||null,class_id:student.class_id||null,fee_structure_id:null,portal_email:student.portal_email.trim().toLowerCase()||null}).select('id,admission_no').single()
   if(studentError){setError(studentError.message);setBusy(false);return}
   if(validFeeRows.length){
    const {error:feeRowsError}=await supabase.from('student_fee_items').insert(validFeeRows.map(h=>({school_id:schoolId,student_id:newStudent.id,fee_head:h.fee_head.trim(),amount:Number(h.amount),frequency:h.frequency})))
@@ -181,7 +181,7 @@ export default function App() {
    const {error:guardianError}=await supabase.from('student_guardians').insert({student_id:newStudent.id,parent_id:parent.id,relationship:student.relationship,is_primary:true})
    if(guardianError){setError('Student and parent saved; guardian link failed: '+guardianError.message);setBusy(false);return}
   }
-  setShowStudent(false);setStudent(blankStudent);setFeeId('');setStudentFeeMode('existing');setFee(blankFee);setNotice('Student record and individual fee details saved'+(student.parent_name.trim()?' with guardian details.':'.'));await refreshStudents();setBusy(false)
+  setShowStudent(false);setStudent(blankStudent);setFeeId('');setStudentFeeMode('existing');setFee(blankFee);setNotice('Admission number '+newStudent.admission_no+' generated automatically. Student record and individual fee details saved'+(student.parent_name.trim()?' with guardian details.':'.'));await refreshStudents();setBusy(false)
  }
  const refreshStudents=async()=>{if(!supabase||!schoolId)return;const {data,error}=await supabase.from('students').select('id,admission_no,first_name,last_name,status,class_id').eq('school_id',schoolId).is('deleted_at',null).order('created_at',{ascending:false});if(error)setError(error.message);setStudents((data||[]) as Student[])}
  const createFee=async(e:React.FormEvent)=>{e.preventDefault();if(!supabase||!schoolId)return;setBusy(true);setError('');const valid=fee.heads.filter(h=>h.fee_head.trim()&&Number(h.amount)>0);if(!valid.length){setError('At least one fee head with amount is required.');setBusy(false);return}
