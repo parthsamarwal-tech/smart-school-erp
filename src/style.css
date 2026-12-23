@@ -186,3 +186,11 @@ td input,td select{min-height:34px;padding:7px 9px}
 .admission-converted{display:inline-flex;padding:5px 9px;border-radius:20px;background:#e8f7ef;color:#13734d;font-size:10px;font-weight:800}
 @media(max-width:900px){.admissions-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admission-auto-pill{white-space:normal;text-align:center}}
 @media(max-width:650px){.admissions-intro{padding:20px}.admissions-intro-mark{width:46px;height:46px;font-size:25px}.admissions-stats{gap:9px}.admissions-stats article{padding:13px}.admission-card{padding:17px 14px}.admission-card-heading{align-items:flex-start;flex-wrap:wrap}.admission-auto-pill{margin-left:50px}.admission-form-grid{grid-template-columns:1fr;gap:13px}.admission-full-field,.admission-form-footer,.admission-selected-summary{grid-column:1}.admission-form-footer{align-items:stretch;flex-direction:column}.admission-form-footer .primary{width:100%}.admission-register-head{align-items:stretch;flex-direction:column}.admission-register-head input{width:100%}.admission-summary-status{font-size:9px}}
+
+/* Fee management overview */
+.fee-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 22px}
+.fee-summary-card{display:grid;gap:8px;padding:16px;border:1px solid #e4eaf1;border-radius:13px;background:#fff;min-width:0}
+.fee-summary-card span{font-size:11px;color:#6d7f91;font-weight:600}
+.fee-summary-card b{font-size:clamp(16px,2vw,22px);color:#173650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:850px){.fee-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
+@media(max-width:420px){.fee-summary-card{padding:12px}.fee-summary-card b{font-size:16px}}
