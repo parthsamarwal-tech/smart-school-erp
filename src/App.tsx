@@ -52,7 +52,7 @@ function ParentPortalView({email}:{email:string}){
    supabase.from('ptm_meetings').select('id,student_id,starts_at,ends_at,status,notes,parent_response,parent_responded_at').in('student_id',ids).order('starts_at'),
    supabase.from('fee_invoices').select('id,student_id,invoice_no,due_date,installment_label,base_amount,discount_amount,late_fee_amount,total,paid,status').in('student_id',ids).order('due_date',{ascending:true}),
    supabase.from('attendance').select('id,student_id,attendance_date,status').in('student_id',ids).order('attendance_date',{ascending:false}).limit(180),
-   supabase.from('exam_marks').select('id,student_id,exam_id,subject_id,max_marks,marks_obtained,remarks').in('student_id',ids).order('created_at',{ascending:false}),
+   supabase.from('exam_marks').select('id,student_id,exam_id,subject_id,max_marks,marks_obtained,remarks,exams!inner(status)').in('student_id',ids).eq('exams.status','published').order('created_at',{ascending:false}),
     supabase.from('student_documents').select('id,student_id,document_type,document_name,storage_path,issued_on,expires_on,status').in('student_id',ids).order('created_at',{ascending:false}),
     supabase.from('student_certificates').select('id,student_id,certificate_no,certificate_type,issued_on,status,remarks').in('student_id',ids).eq('status','issued').order('issued_on',{ascending:false})
   ])
