@@ -194,3 +194,29 @@ td input,td select{min-height:34px;padding:7px 9px}
 .fee-summary-card b{font-size:clamp(16px,2vw,22px);color:#173650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media(max-width:850px){.fee-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
 @media(max-width:420px){.fee-summary-card{padding:12px}.fee-summary-card b{font-size:16px}}
+
+
+/* Premium fee collection workspace */
+.fee-workspace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0 24px}
+.fee-action-card{position:relative;min-width:0;padding:23px 24px 22px;border:1px solid #e3ebf1;border-radius:18px;background:linear-gradient(145deg,#fff 0%,#fbfdff 100%);box-shadow:0 8px 26px rgba(25,55,78,.055);overflow:hidden}
+.fee-action-card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#0b8279,#35b7a6)}
+.payment-action-card:before{background:linear-gradient(90deg,#4479c7,#79a9e8)}
+.fee-action-heading{display:flex;align-items:center;gap:13px;margin-bottom:22px}
+.fee-action-number{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:#e5f5f1;color:#08766f;font:800 12px Manrope;letter-spacing:.4px}
+.payment-number{background:#edf2ff;color:#4268b5}
+.fee-action-heading>div{flex:1;min-width:0}
+.fee-action-heading h3{margin:0 0 5px!important;color:#183750;font:800 16px Manrope!important;letter-spacing:-.25px}
+.fee-action-heading p{margin:0;color:#8091a2;font-size:10px;line-height:1.5}
+.fee-action-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:#eff8f6;color:#168b80;font-size:21px;font-weight:700}
+.payment-icon{background:#f0f4ff;color:#5278c3}
+.fee-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;margin:0}
+.fee-form-grid label{display:grid;gap:8px;min-width:0;color:#50677d;font-size:10px;font-weight:750;letter-spacing:.1px}
+.fee-form-grid input,.fee-form-grid select{width:100%;min-width:0;min-height:44px;padding:0 12px;border:1px solid #dce6ed;border-radius:10px;background:#f9fbfd;color:#1d3851;font-size:12px;transition:border-color .18s,box-shadow .18s,background .18s}
+.fee-form-grid input:focus,.fee-form-grid select:focus{outline:0;border-color:#15988e;background:#fff;box-shadow:0 0 0 3px rgba(21,152,142,.11)}
+.fee-form-grid input::placeholder{color:#a0adba}
+.fee-form-grid button.primary{grid-column:1/-1;justify-self:start;min-width:158px;min-height:43px;margin-top:2px;padding:0 19px;border:0;border-radius:11px;background:linear-gradient(110deg,#087e75,#07998c);box-shadow:0 7px 16px rgba(8,126,117,.17);font-size:12px;font-weight:800;letter-spacing:.1px}
+.payment-action-card .fee-form-grid button.primary{background:linear-gradient(110deg,#315fae,#477ed0);box-shadow:0 7px 16px rgba(57,105,184,.17)}
+.fee-form-grid button.primary:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.fee-summary-grid{margin-top:8px}
+@media(max-width:900px){.fee-workspace{grid-template-columns:1fr}.fee-action-card{padding:21px}}
+@media(max-width:560px){.fee-form-grid{grid-template-columns:1fr;gap:13px}.fee-form-grid button.primary{width:100%}.fee-action-card{padding:19px 16px}.fee-action-heading{margin-bottom:18px}}
