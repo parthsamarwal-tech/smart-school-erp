@@ -179,7 +179,10 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
   const savePunch=async(position?:GeolocationPosition)=>{
    const now=new Date().toISOString();const coords=position?{[direction==='in'?'check_in_latitude':'check_out_latitude']:position.coords.latitude,[direction==='in'?'check_in_longitude':'check_out_longitude']:position.coords.longitude}:{};
    const existing=rows.find(x=>x.employee_id===attendancePunch.employee_id&&x.attendance_date===attendanceDate);
-   const payload:any={school_id:schoolId,employee_id:attendancePunch.employee_id,attendance_date:attendanceDate,status:'present',attendance_source:'mobile',...coords};
+   if(direction==='in'&&existing?.check_in_at){setError('Check-in is already recorded for this employee today.');setBusy(false);return}
+   if(direction==='out'&&!existing?.check_in_at){setError('Record check-in before check-out.');setBusy(false);return}
+   if(direction==='out'&&existing?.check_out_at){setError('Check-out is already recorded for this employee today.');setBusy(false);return}
+   const payload:any={school_id:schoolId,employee_id:attendancePunch.employee_id,attendance_date:attendanceDate,status:existing?.status||'present',attendance_source:'mobile',check_in_at:existing?.check_in_at||null,check_out_at:existing?.check_out_at||null,check_in_latitude:existing?.check_in_latitude??null,check_in_longitude:existing?.check_in_longitude??null,check_out_latitude:existing?.check_out_latitude??null,check_out_longitude:existing?.check_out_longitude??null,...coords};
    if(direction==='in')payload.check_in_at=now;else payload.check_out_at=now;
    const {error}=await client.from('employee_attendance').upsert(payload,{onConflict:'employee_id,attendance_date'});
    if(error)setError(error.message);else{setNotice(direction==='in'?'Mobile check-in recorded.':'Mobile check-out recorded.');await load()}setBusy(false)
