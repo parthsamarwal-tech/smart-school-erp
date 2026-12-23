@@ -257,45 +257,66 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
   const classSubjects=examSubjects.filter(sub=>sub.class_id===bulkClassId)
   if(!classStudents.length||!classSubjects.length){setError(!classStudents.length?'No students found in this class and section.':'No subjects are mapped to the selected class.');return}
   const sectionName=examSections.find(x=>x.id===bulkSectionId)?.name||''
-  const examName=exams.find(x=>x.id===bulkExamId)?.name||''
   const className=examClasses.find(x=>x.id===bulkClassId)?.name||''
   const header=['Student Code','Student Name','Section','Subject','Maximum Marks','Obtained Marks']
-  // The CSV must start with the six requested columns; keep exam/class metadata out of the file.
-  const data=[
-   header,
-   ...classStudents.flatMap(st=>classSubjects.map(sub=>[
-    st.admission_no||st.student_code||'',
-    ((st.first_name||'')+' '+(st.last_name||'')).trim(),
-    sectionName,
-    sub.name,
-    sub.max_marks??100,
-    ''
-   ]))
-  ]
-  const csv='\uFEFF'+data.map(row=>row.map(csvCell).join(',')).join('\r\n')
-  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='exam-marks-'+(exams.find(x=>x.id===bulkExamId)?.exam_code||'template')+'-'+className.replace(/[^a-z0-9]+/gi,'-')+'-'+sectionName.replace(/[^a-z0-9]+/gi,'-')+'.csv';a.click();URL.revokeObjectURL(url);setNotice('Fresh CSV downloaded: '+classStudents.length+' students × '+classSubjects.length+' subjects. The first row contains only the six required columns.')
+  const data=[header,...classStudents.flatMap(st=>classSubjects.map(sub=>[
+   st.admission_no||st.student_code||'',
+   ((st.first_name||'')+' '+(st.last_name||'')).trim(),
+   sectionName,sub.name,sub.max_marks??100,''
+  ]))]
+  const csv='\\uFEFF'+data.map(row=>row.map(csvCell).join(',')).join('\\r\\n')+'\\r\\n'
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='exam-marks-'+(exams.find(x=>x.id===bulkExamId)?.exam_code||'template')+'-'+className.replace(/[^a-z0-9]+/gi,'-')+'-'+sectionName.replace(/[^a-z0-9]+/gi,'-')+'.csv';document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000)
+  setError('');setNotice('Fresh CSV downloaded with exactly six columns and '+(classStudents.length*classSubjects.length)+' student-subject rows.')
  }
- const parseCsvLine=(line:string)=>{const out:string[]=[];let value='',quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'&&line[i+1]==='"'&&quoted){value+='"';i++}else if(ch==='"')quoted=!quoted;else if(ch===','&&!quoted){out.push(value);value=''}else value+=ch}out.push(value);return out}
+ const parseCsv=(source:string)=>{
+  const records:string[][]=[];let row:string[]=[],value='',quoted=false
+  for(let i=0;i<source.length;i++){
+   const ch=source[i]
+   if(ch==='"'&&quoted&&source[i+1]==='"'){value+='"';i++}
+   else if(ch==='"'){quoted=!quoted}
+   else if(ch===','&&!quoted){row.push(value);value=''}
+   else if((ch==='\\n'||ch==='\\r')&&!quoted){if(ch==='\\r'&&source[i+1]==='\\n')i++;row.push(value);if(row.some(cell=>cell.trim()!==''))records.push(row);row=[];value=''}
+   else value+=ch
+  }
+  if(quoted)throw new Error('CSV contains an unclosed quoted field.')
+  row.push(value);if(row.some(cell=>cell.trim()!==''))records.push(row)
+  return records
+ }
  const importExamMarksCsv=async(file:File)=>{
-  setError('');setNotice('');try{
-   const raw=(await file.text()).replace(/^\uFEFF/,'');const lines=raw.split(/\r?\n/)
-   const headerIndex=lines.findIndex(line=>{const cells=parseCsvLine(line).map(x=>x.trim().toLowerCase().replace(/\s+/g,'_'));return ['student_code','student_name','section','subject','maximum_marks','obtained_marks'].every(x=>cells.includes(x))})
-   if(headerIndex<0)throw new Error('CSV columns must be Student Code, Student Name, Section, Subject, Maximum Marks and Obtained Marks. Download a fresh template.')
-   const headers=parseCsvLine(lines[headerIndex]).map(x=>x.trim().toLowerCase().replace(/\s+/g,'_'))
-   const rows=lines.slice(headerIndex+1).map((line,index)=>({line,index})).filter(x=>x.line.trim()).map(({line,index})=>{const vals=parseCsvLine(line);const row:Record<string,string>={};headers.forEach((h,i)=>row[h]=vals[i]??'');return {...row,line:headerIndex+index+2}})
-   if(!rows.length)throw new Error('No student mark rows found. Fill Obtained Marks and upload again.')
-   const preview:Record<string,any>[]=rows.map((row:Record<string,any>)=>{
-    const student=students.find(x=>String(x.admission_no||x.student_code||'').trim().toLowerCase()===String(row.student_code||'').trim().toLowerCase())
-    const subject=examSubjects.find(x=>x.class_id===bulkClassId&&String(x.name||'').trim().toLowerCase()===String(row.subject||'').trim().toLowerCase())
-    const max=Number(row.maximum_marks),got=Number(row.obtained_marks)
-    const valid=!!student&&!!subject&&student.class_id===bulkClassId&&student.section_id===bulkSectionId&&String(row.section||'').trim().toLowerCase()===String(examSections.find(x=>x.id===bulkSectionId)?.name||'').trim().toLowerCase()&&Number.isFinite(max)&&max>0&&row.obtained_marks!==''&&Number.isFinite(got)&&got>=0&&got<=max
-    return {...row,student_id:student?.id,subject_id:subject?.id,valid,issue:!student?'Student Code not found':student.class_id!==bulkClassId||student.section_id!==bulkSectionId?'Student is outside selected class/section':!subject?'Subject not found in selected class':String(row.section||'').trim().toLowerCase()!==String(examSections.find(x=>x.id===bulkSectionId)?.name||'').trim().toLowerCase()?'Section does not match selected section':!Number.isFinite(max)||max<=0?'Invalid maximum marks':row.obtained_marks===''||!Number.isFinite(got)||got<0||got>max?'Enter obtained marks between 0 and maximum':''}
+  setError('');setNotice('');setBulkPreview([])
+  try{
+   const raw=(await file.text()).replace(/^\\uFEFF/,'')
+   const records=parseCsv(raw)
+   const expected=['student_code','student_name','section','subject','maximum_marks','obtained_marks']
+   const headers=(records[0]||[]).map(x=>x.trim().toLowerCase().replace(/\\s+/g,'_'))
+   if(headers.length!==6||expected.some((x,i)=>headers[i]!==x))throw new Error('CSV की पहली row में यही छह columns इसी क्रम में होने चाहिए: Student Code, Student Name, Section, Subject, Maximum Marks, Obtained Marks. Fresh template डाउनलोड करें.')
+   if(records.length<2)throw new Error('CSV में student rows नहीं हैं. Obtained Marks भरकर फिर upload करें.')
+   const seen=new Set<string>(),duplicates=new Set<string>()
+   const parsed=records.slice(1).map((values,index)=>({values,line:index+2}))
+   for(const item of parsed){const key=[item.values[0],item.values[3]].map(x=>String(x??'').trim().toLowerCase()).join('::');if(seen.has(key))duplicates.add(key);seen.add(key)}
+   const selectedSection=examSections.find(x=>x.id===bulkSectionId)?.name||''
+   const preview=parsed.map(({values,line})=>{
+    if(values.length!==6)return {line,student_code:values[0]||'',student_name:values[1]||'',section:values[2]||'',subject:values[3]||'',maximum_marks:values[4]||'',obtained_marks:values[5]||'',valid:false,issue:'Each CSV row must contain exactly six columns.'}
+    const [code,name,section,subjectName,maxText,gotText]=values.map(x=>String(x??'').trim())
+    const student=students.find(x=>String(x.admission_no||x.student_code||'').trim().toLowerCase()===code.toLowerCase())
+    const subject=examSubjects.find(x=>x.class_id===bulkClassId&&String(x.name||'').trim().toLowerCase()===subjectName.toLowerCase())
+    const max=Number(maxText),got=Number(gotText),key=[code,subjectName].map(x=>x.toLowerCase()).join('::')
+    const issue=!code?'Student Code is required':!student?'Student Code not found':student.class_id!==bulkClassId||student.section_id!==bulkSectionId?'Student is outside selected class/section':!name?'Student Name is required':name.toLowerCase()!==((student.first_name||'')+' '+(student.last_name||'')).trim().toLowerCase()?'Student Name does not match Student Code':!section||section.toLowerCase()!==selectedSection.trim().toLowerCase()?'Section does not match selected section':!subject?'Subject not found in selected class':duplicates.has(key)?'Duplicate student + subject row':!Number.isFinite(max)||max<=0?'Maximum Marks must be greater than zero':gotText===''?'Obtained Marks is required':!Number.isFinite(got)||got<0||got>max?'Obtained Marks must be between 0 and Maximum Marks':''
+    return {line,student_code:code,student_name:name,section,subject:subjectName,maximum_marks:maxText,obtained_marks:gotText,student_id:student?.id,subject_id:subject?.id,valid:!issue,issue}
    })
-   setBulkPreview(preview);setNotice(preview.filter(x=>x.valid).length+' valid rows ready; '+preview.filter(x=>!x.valid).length+' need correction.')
+   setBulkPreview(preview);setNotice(preview.filter(x=>x.valid).length+' valid rows ready; '+preview.filter(x=>!x.valid).length+' rows need correction.')
   }catch(err){setError(err instanceof Error?err.message:'Could not read CSV file.')}
  }
  const saveBulkExamMarks=async()=>{
-  const valid=bulkPreview.filter(x=>x.valid);if(!bulkExamId||!valid.length){setError('Select an exam and upload a CSV with valid rows.');return}setBusy(true);setError('');const payload=valid.map(row=>({school_id:schoolId,exam_id:bulkExamId,student_id:row.student_id,subject_id:row.subject_id,max_marks:Number(row.maximum_marks),marks_obtained:Number(row.obtained_marks),theory_max_marks:Number(row.maximum_marks),theory_obtained_marks:Number(row.obtained_marks),practical_max_marks:0,practical_obtained_marks:0,internal_max_marks:0,internal_obtained_marks:0}));const {error}=await client.from('exam_marks').upsert(payload,{onConflict:'exam_id,student_id,subject_id'});if(error)setError(error.message);else{setNotice(valid.length+' subject marks saved successfully.');setBulkPreview([]);await load()}setBusy(false)
+  const valid=bulkPreview.filter(x=>x.valid)
+  if(!bulkExamId||!valid.length){setError('Select an exam and upload a CSV with valid rows.');return}
+  if(valid.some(x=>!x.student_id||!x.subject_id)){setError('Some rows are missing linked student or subject records. Upload the CSV again.');return}
+  setBusy(true);setError('')
+  const payload=valid.map(row=>({school_id:schoolId,exam_id:bulkExamId,student_id:row.student_id,subject_id:row.subject_id,max_marks:Number(row.maximum_marks),marks_obtained:Number(row.obtained_marks),theory_max_marks:Number(row.maximum_marks),theory_obtained_marks:Number(row.obtained_marks),practical_max_marks:0,practical_obtained_marks:0,internal_max_marks:0,internal_obtained_marks:0}))
+  const {error}=await client.from('exam_marks').upsert(payload,{onConflict:'exam_id,student_id,subject_id'})
+  if(error)setError('Marks save failed: '+error.message)
+  else{setNotice(valid.length+' subject marks saved successfully.');setBulkPreview([]);await load()}
+  setBusy(false)
  }
  const saveMarks=async(e:FormEvent)=>{e.preventDefault();const theoryMax=Number(marks.max_marks),theoryGot=Number(marks.marks_obtained),practicalMax=Number(marks.practical_max_marks||0),practicalGot=Number(marks.practical_obtained_marks||0),internalMax=Number(marks.internal_max_marks||0),internalGot=Number(marks.internal_obtained_marks||0);const max=theoryMax+practicalMax+internalMax,got=theoryGot+practicalGot+internalGot;if(!marks.exam_id||!marks.student_id||!marks.subject_id||!Number.isFinite(max)||max<=0||theoryMax<0||theoryGot<0||theoryGot>theoryMax||practicalMax<0||practicalGot<0||practicalGot>practicalMax||internalMax<0||internalGot<0||internalGot>internalMax){setError('Select exam, student and subject. Obtained marks must be within each component maximum.');return}setBusy(true);setError('');const {error}=await client.from('exam_marks').upsert({school_id:schoolId,exam_id:marks.exam_id,student_id:marks.student_id,subject_id:marks.subject_id,max_marks:max,marks_obtained:got,theory_max_marks:theoryMax,theory_obtained_marks:theoryGot,practical_max_marks:practicalMax,practical_obtained_marks:practicalGot,internal_max_marks:internalMax,internal_obtained_marks:internalGot,remarks:marks.remarks||null},{onConflict:'exam_id,student_id,subject_id'});if(error)setError(error.message);else{setNotice('Subject-wise theory, practical and internal marks saved.');setMarks({});await load()}setBusy(false)}
  if(!cfg)return <section className="panel"><h3>{module}</h3><p className="muted">This workflow needs additional configuration before it can be enabled.</p></section>
