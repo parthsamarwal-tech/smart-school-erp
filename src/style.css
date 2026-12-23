@@ -295,3 +295,49 @@ a{color:#276fb0}
 .dash-kpi i{width:32px;height:32px;flex:0 0 32px;border-radius:9px;font-size:16px}
 @media(max-width:650px){.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-kpi{min-height:70px;padding:10px}.dash-kpi b{font-size:18px}}
 @media(max-width:390px){.dash-kpis{grid-template-columns:1fr}}
+
+/* Accounts finance workspace */
+.accounts-workspace{display:grid;gap:18px;margin-top:18px}
+.accounts-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:154px;padding:25px 29px;border-radius:18px;color:#fff;background:radial-gradient(circle at 82% 20%,#ffffff26,transparent 22%),linear-gradient(115deg,#123c5d 0%,#087f83 58%,#4777c9 100%);box-shadow:0 12px 28px #173c5c1c;overflow:hidden}
+.accounts-kicker{font-size:9px;letter-spacing:1.8px;font-weight:850;color:#bcebe5}
+.accounts-hero h2{margin:8px 0 6px;color:#fff;font:800 clamp(21px,2.4vw,28px) Manrope;letter-spacing:-.6px}
+.accounts-hero p{margin:0;max-width:580px;color:#d9eeef;font-size:12px;line-height:1.65}
+.accounts-hero-mark{width:70px;height:70px;flex:none;display:grid;place-items:center;border:1px solid #ffffff42;border-radius:21px;background:#ffffff17;color:#fff;font:800 34px Manrope;box-shadow:inset 0 1px #ffffff24}
+.accounts-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.accounts-stat{position:relative;display:grid;gap:8px;min-width:0;padding:17px 18px 15px;border:1px solid #e4ebf2;border-radius:15px;background:#fff;box-shadow:0 6px 20px #1a3b5909;overflow:hidden}
+.accounts-stat:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:#3885d7}
+.accounts-stat.income:before{background:linear-gradient(90deg,#0b9b83,#48c6a4)}
+.accounts-stat.expense:before{background:linear-gradient(90deg,#df8b43,#f2b45f)}
+.accounts-stat.balance:before{background:linear-gradient(90deg,#4779d4,#8c77e3)}
+.accounts-stat.count:before{background:linear-gradient(90deg,#c45e99,#e58b9e)}
+.accounts-stat>span{display:flex;align-items:center;gap:8px;color:#60758a;font-size:11px;font-weight:750}
+.accounts-stat>span i{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#e8f7f2;color:#138d77;font-size:14px;font-style:normal}
+.accounts-stat.expense>span i{background:#fff3e6;color:#c47a2e}
+.accounts-stat.balance>span i{background:#edf1ff;color:#5d70c5}
+.accounts-stat.count>span i{background:#fbedf4;color:#bd5d91}
+.accounts-stat strong{color:#193b58;font:800 clamp(19px,2vw,25px) Manrope;letter-spacing:-.5px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.accounts-stat small{color:#91a0ae;font-size:10px}
+.accounts-entry-card,.accounts-ledger-card{min-width:0;padding:22px 24px;border:1px solid #e4ebf2;border-radius:16px;background:#fff;box-shadow:0 7px 23px #193b5909}
+.accounts-section-head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.accounts-section-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#e0f6f0,#e7efff);color:#087e7a;font-size:22px;font-weight:700}
+.accounts-section-head h4,.accounts-ledger-head h4{margin:0 0 5px;color:#1c3b57;font:800 15px Manrope}
+.accounts-section-head p,.accounts-ledger-head p{margin:0;color:#8293a3;font-size:10px;line-height:1.5}
+.accounts-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 17px}
+.accounts-form-grid label{display:grid;gap:7px;min-width:0;color:#50677d;font-size:10px;font-weight:800}
+.accounts-form-grid input,.accounts-form-grid select{width:100%;min-width:0;min-height:44px;padding:0 12px;border:1px solid #dce6ee;border-radius:10px;background:#f9fbfd;color:#203c55;font-size:12px;transition:border-color .18s,box-shadow .18s,background .18s}
+.accounts-form-grid input:focus,.accounts-form-grid select:focus{outline:0;border-color:#148f87;background:#fff;box-shadow:0 0 0 3px #148f871a}
+.accounts-form-grid input::placeholder{color:#a3afbb}
+.accounts-form-footer{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:3px;padding-top:16px;border-top:1px solid #edf1f5}
+.accounts-form-footer>span{display:grid;gap:4px;min-width:0}
+.accounts-form-footer b{color:#35516a;font-size:11px}
+.accounts-form-footer small{max-width:520px;color:#8999a8;font-size:10px;line-height:1.5}
+.accounts-form-footer button{min-width:165px;min-height:43px;white-space:nowrap}
+.accounts-ledger-head{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.accounts-ledger-head .secondary{min-height:39px;padding:0 14px;border-radius:10px;font-size:11px;font-weight:800}
+.accounts-ledger-note{margin:15px 0 0;padding:12px 14px;border:1px solid #e6eef5;border-radius:10px;background:#f7fafd;color:#75889b;font-size:10px;line-height:1.6}
+.accounts-ledger-table{margin-top:16px}
+.accounts-ledger-table table{min-width:760px}
+.accounts-ledger-table th{padding:13px 14px;font-size:9px;letter-spacing:.7px;text-transform:uppercase}
+.accounts-ledger-table td{padding:12px 14px;font-size:11px}
+@media(max-width:950px){.accounts-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.accounts-workspace{gap:13px}.accounts-hero{min-height:135px;padding:19px}.accounts-hero-mark{width:52px;height:52px;border-radius:16px;font-size:27px}.accounts-summary{gap:9px}.accounts-stat{padding:14px 12px}.accounts-stat strong{font-size:18px}.accounts-entry-card,.accounts-ledger-card{padding:17px 14px}.accounts-form-grid{grid-template-columns:1fr;gap:13px}.accounts-form-footer{grid-column:1;align-items:stretch;flex-direction:column}.accounts-form-footer button{width:100%}.accounts-ledger-head{align-items:flex-start;flex-direction:column}.accounts-ledger-head .secondary{width:100%}}
