@@ -131,3 +131,58 @@ td input,td select{min-height:34px;padding:7px 9px}
 @media(max-width:650px){.dash-topline{align-items:flex-start;flex-direction:column}.dash-kpis,.dash-main-grid,.dash-lower-grid{grid-template-columns:1fr}.dash-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.dash-kpi b{font-size:20px}.dash-health{grid-template-columns:1fr 1fr}}
 
 .dash-kpi.teal i{background:#e4f7f6;color:#159b9a}.dash-attendance-summary{display:flex;align-items:baseline;gap:8px;margin:12px 0 7px}.dash-attendance-summary strong{font:800 27px Manrope;color:#203a55}.dash-attendance-summary span{font-size:10px;color:#8291a0}.dash-attendance-bars{height:94px;display:flex;align-items:flex-end;justify-content:space-around;gap:12px;padding:8px 10px 0;border-bottom:1px solid #e9eff4}.dash-attendance-bars>div{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}.dash-attendance-bars i{display:block;width:min(25px,70%);min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#27b8ad,#4b8fe1)}.dash-attendance-bars small{font-size:8px;color:#8291a0}
+
+
+/* Admissions workspace */
+.admissions-page{padding:clamp(18px,2.2vw,30px)!important}
+.admissions-workspace{display:grid;gap:20px}
+.admissions-intro{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:25px 28px;border-radius:17px;background:linear-gradient(115deg,#103b50,#0a716c);color:#fff;overflow:hidden}
+.admissions-kicker{font-size:9px;letter-spacing:1.8px;font-weight:800;color:#a9e5dc}
+.admissions-intro h2{font:800 clamp(19px,2vw,25px) Manrope;margin:7px 0;color:#fff;letter-spacing:-.5px}
+.admissions-intro p{font-size:12px;color:#d3eeeb;margin:0;max-width:620px;line-height:1.6}
+.admissions-intro-mark{width:62px;height:62px;flex:none;display:grid;place-items:center;border:1px solid #ffffff35;border-radius:20px;background:#ffffff14;color:#c9f6ed;font-size:34px}
+.admissions-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.admissions-stats article{display:grid;gap:6px;background:#fff;border:1px solid #e5edf3;border-radius:13px;padding:16px 18px;box-shadow:0 4px 16px #183a5706}
+.admissions-stats span{font-size:11px;color:#657c91;font-weight:700}
+.admissions-stats strong{font:800 25px Manrope;color:#173b54}
+.admissions-stats small{font-size:10px;color:#8a9aab}
+.admission-card{background:#fff;border:1px solid #e4ebf2;border-radius:16px;padding:22px 24px;box-shadow:0 5px 20px #183a5708}
+.admission-card-heading{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+.admission-step{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:#e5f5f2;color:#08766f;font:800 12px Manrope}
+.conversion-step{background:#edf1ff;color:#5264b4}
+.admission-card-heading h4,.admission-register-head h4{font:700 15px Manrope;color:#1a3852;margin:0 0 4px}
+.admission-card-heading p,.admission-register-head p{font-size:11px;color:#8292a3;margin:0;line-height:1.5}
+.admission-auto-pill{margin-left:auto;border:1px solid #d6eee8;background:#f0faf7;color:#08766f;border-radius:30px;padding:7px 11px;font-size:9px;font-weight:800;white-space:nowrap}
+.admission-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+.admission-form-grid label{display:grid;gap:7px;color:#405870;font-size:11px;font-weight:700}
+.admission-form-grid label em{color:#d34d4d;font-style:normal}
+.admission-form-grid input,.admission-form-grid select,.admission-form-grid textarea{width:100%;min-width:0;min-height:44px;border:1px solid #dce5ed;border-radius:10px;padding:11px 13px;background:#fbfdff;color:#203b53;font-size:12px}
+.admission-form-grid textarea{resize:vertical;min-height:82px}
+.admission-form-grid input:disabled{background:#f2f6f8;color:#6f8295;border-style:dashed;cursor:not-allowed}
+.admission-form-grid input:focus,.admission-form-grid select:focus,.admission-form-grid textarea:focus{outline:0;border-color:#0e9489;box-shadow:0 0 0 3px #0e94891a;background:#fff}
+.admission-full-field{grid-column:1/-1}
+.admission-form-footer{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:15px;padding-top:15px;border-top:1px solid #edf1f5;margin-top:2px}
+.admission-form-footer>span{display:grid;gap:4px}
+.admission-form-footer b{font-size:11px;color:#29445c}
+.admission-form-footer small{font-size:10px;color:#8292a3}
+.admission-form-footer .primary{min-width:160px}
+.admission-selected-summary{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #e2eaf2;background:#f8fafc;border-radius:12px}
+.admission-summary-icon{width:35px;height:35px;display:grid;place-items:center;background:#e8eff8;border-radius:10px;color:#315a7c;font-size:17px}
+.admission-selected-summary>div{display:grid;gap:3px;min-width:0}
+.admission-selected-summary small{font-size:9px;color:#8091a2}
+.admission-selected-summary b{font-size:12px;color:#1e3d57}
+.admission-selected-summary>div span{font-size:10px;color:#71859a}
+.admission-summary-status{margin-left:auto;font-size:10px;font-weight:700;color:#63798e;text-transform:capitalize}
+.admission-field-hint{font-size:9px;color:#08766f;font-weight:700}
+.admission-register{padding-bottom:16px}
+.admission-register-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:14px}
+.admission-register-head input{width:min(100%,290px);min-height:40px;font-size:11px}
+.admission-register .table-wrap{margin:0;border-radius:11px}
+.admission-register table{min-width:760px}
+.admission-register td{vertical-align:middle}
+.admission-number{color:#08766f;font-size:11px;white-space:nowrap}
+.admission-table-sub{display:block;font-size:10px;color:#8292a3;margin-top:4px}
+.admission-status-select{min-height:34px!important;padding:6px 9px!important;font-size:10px!important;text-transform:capitalize}
+.admission-converted{display:inline-flex;padding:5px 9px;border-radius:20px;background:#e8f7ef;color:#13734d;font-size:10px;font-weight:800}
+@media(max-width:900px){.admissions-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admission-auto-pill{white-space:normal;text-align:center}}
+@media(max-width:650px){.admissions-intro{padding:20px}.admissions-intro-mark{width:46px;height:46px;font-size:25px}.admissions-stats{gap:9px}.admissions-stats article{padding:13px}.admission-card{padding:17px 14px}.admission-card-heading{align-items:flex-start;flex-wrap:wrap}.admission-auto-pill{margin-left:50px}.admission-form-grid{grid-template-columns:1fr;gap:13px}.admission-full-field,.admission-form-footer,.admission-selected-summary{grid-column:1}.admission-form-footer{align-items:stretch;flex-direction:column}.admission-form-footer .primary{width:100%}.admission-register-head{align-items:stretch;flex-direction:column}.admission-register-head input{width:100%}.admission-summary-status{font-size:9px}}
