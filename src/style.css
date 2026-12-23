@@ -285,3 +285,13 @@ tbody tr:hover{background:#eff8fc}
 input:focus,select:focus,textarea:focus{border-color:#438bd0;box-shadow:0 0 0 3px rgba(67,139,208,.14)}
 a{color:#276fb0}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Compact dashboard KPI cards */
+.dash-kpis{grid-template-columns:repeat(auto-fit,minmax(170px,220px));gap:10px;justify-content:start}
+.dash-kpi{min-height:76px;padding:11px 12px;gap:8px;border-radius:11px}
+.dash-kpi span,.dash-kpi small{font-size:9px;line-height:1.25}
+.dash-kpi b{font-size:19px;margin:4px 0;line-height:1.15}
+.dash-kpi i{width:32px;height:32px;flex:0 0 32px;border-radius:9px;font-size:16px}
+@media(max-width:650px){.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-kpi{min-height:70px;padding:10px}.dash-kpi b{font-size:18px}}
+@media(max-width:390px){.dash-kpis{grid-template-columns:1fr}}
