@@ -40,3 +40,25 @@ A module is not considered complete until CRUD, validation, permissions, persist
 
 ## Product direction
 Continue with the attached Ultimate Enterprise Edition requirements while preserving the existing repository, production project, database and records. Do not replace the active system with a separate fresh-project prompt without explicit approval.
+
+## Security audit extension — 2026-12-23
+
+- Inspected all public-schema table RLS flags and policies: 55 tables were found; RLS is enabled on all 55.
+- document_number_counters intentionally has no authenticated policy and remains inaccessible directly to anon/authenticated roles.
+- Reviewed school-member policies on core tables and portal read policies for attendance, fees, homework, PTM, student documents and results. Policy presence is verified; cross-tenant behavior still needs execution tests with separate authenticated identities.
+- Confirmed the student-documents storage bucket is private.
+- Confirmed storage object policies scope staff access by school folder and portal reads to linked student/guardian identity.
+- Executed a transaction-rolled-back test of next_school_document_number against the existing Demo Public School. It returned TST/2026-27/000001; the transaction was rolled back, so no test counter increment was retained.
+- This validates the generator function output format only. It does not replace a real INSERT-trigger integration test for each document table.
+
+## Current deployment
+- Latest deployment for documentation and security status commit: dpl_D6jgRMgbJAoRBNUQSoXFHW2QJZVy
+- Deployment state: READY.
+- Production alias: https://smart-school-erp-parthsamarwal-4191.vercel.app
+
+## Next high-priority work
+1. Run authenticated cross-school isolation tests for each role, especially parent and student portals.
+2. Test each document trigger with rollback-safe inserts in a non-production test environment.
+3. Review branch and academic-session enforcement on child tables.
+4. Audit admin/super-admin membership provisioning and privilege escalation paths.
+5. Add missing module workflows incrementally with migration + tests + deployment per phase.
