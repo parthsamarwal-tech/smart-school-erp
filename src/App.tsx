@@ -15,7 +15,7 @@ type School = {id:string;name:string;organization_id:string}
 type Student = {id:string;admission_no:string;first_name:string;last_name:string|null;status:string;class_id:string|null;section_id?:string|null;created_at?:string}
 type Fee = {id:string;name:string;class_id:string|null;currency:string;fee_structure_items:{id:string;fee_head:string;amount:number;frequency:string}[]}
 const blankStudent = {admission_no:'',first_name:'',last_name:'',dob:'',gender:'',class_id:'',section_id:'',portal_email:'',parent_name:'',parent_phone:'',parent_email:'',relationship:'Father'}
-const blankFee = {name:'',class_id:'',heads:[{fee_head:'Tuition Fee',amount:'',frequency:'monthly'},{fee_head:'Admission Fee',amount:'',frequency:'annual'}]}
+const blankFee = {name:'',class_id:'',heads:[] as {fee_head:string;amount:string;frequency:string}[]}
 const blankFeeStructure = {name:'',class_id:'',heads:[] as {fee_head:string;amount:string;frequency:string}[]}
 
 
