@@ -37,7 +37,7 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
  const cfg=configs[module]
  const todayLocal=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})()
  const [rows,setRows]=useState<Record<string,any>[]>([])
- const [draft,setDraft]=useState<Record<string,string>>(()=>module==='Accounts'?{txn_date:todayLocal}: {})
+ const [draft,setDraft]=useState<Record<string,string>>(()=>module==='Accounts'?{txn_date:todayLocal}: {} as Record<string,string>)
  const [students,setStudents]=useState<Record<string,any>[]>([])
  const [hostelBlocks,setHostelBlocks]=useState<Record<string,any>[]>([])
  const [hostelRooms,setHostelRooms]=useState<Record<string,any>[]>([])
