@@ -641,3 +641,16 @@ a{color:#087e78}
  .global-module-search{width:100%}
  .user-chip{max-width:100%;overflow-wrap:anywhere}
 }
+
+/* Shared operational register controls */
+.register-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid #e8edf3;background:#fbfcfe}
+.register-search{display:flex;align-items:center;gap:8px;min-width:220px;flex:1;max-width:360px;padding:8px 11px;border:1px solid #dce5ee;border-radius:9px;background:#fff;color:#7b8da1}
+.register-search input{width:100%;border:0;outline:0;background:transparent;color:#193550;font:500 12px 'DM Sans',sans-serif}
+.register-count,.register-page-size{font-size:11px;color:#667b91}
+.register-page-size{display:flex;align-items:center;gap:6px}
+.register-page-size select{border:1px solid #dce5ee;border-radius:7px;padding:6px;background:#fff;color:#29445f}
+.register-sort{border:0;background:transparent;color:inherit;font:inherit;font-weight:800;text-transform:inherit;cursor:pointer;padding:0;white-space:nowrap}
+.register-sort:hover{color:#087f82}
+.register-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid #e8edf3;color:#687d91;font-size:11px}
+.register-pagination>div{display:flex;align-items:center;gap:10px}
+@media(max-width:620px){.register-toolbar{align-items:stretch}.register-search{max-width:none;min-width:100%}.register-pagination{align-items:flex-start;flex-direction:column}.register-pagination>div{width:100%;justify-content:space-between}}
