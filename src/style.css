@@ -666,3 +666,8 @@ a{color:#087e78}
 .academics-form-actions{display:flex;align-items:center;gap:8px;grid-column:1/-1}
 @media(max-width:900px){.academics-subject-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.academics-subject-form{grid-template-columns:1fr}}
+.admission-workflow-guide{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:14px 16px;margin-top:14px;border:1px solid #dce8f4;border-radius:12px;background:#f5f9ff;color:#24435f;font-size:12px}
+.admission-workflow-guide b{width:100%;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#607a93}
+.admission-workflow-guide span{padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #dce5ef;font-weight:700}
+.admission-workflow-guide i{font-style:normal;color:#7a92aa}
+.admission-workflow-guide small{flex-basis:100%;color:#71869a;font-size:11px}
