@@ -87,7 +87,8 @@ function MasterRecords({schoolId}:{schoolId:string}) {
  {show&&<div className="modal-backdrop"><form className="modal master-record-form" onSubmit={save}><div className="panel-head"><div><span className="eyebrow">{editing?'EDIT MASTER':'NEW MASTER'}</span><h3>{editing?'Update':'Create'} {master}</h3></div><button type="button" className="close" onClick={()=>setShow(false)}>×</button></div><label>Master name *<input required maxLength={120} value={name} onChange={e=>setName(e.target.value)}/></label><label>Master code<input maxLength={40} value={code} onChange={e=>setCode(e.target.value)}/></label><label>Description<textarea rows={3} value={description} onChange={e=>setDescription(e.target.value)}/></label><div className="form-grid"><label>Display order<input type="number" min="0" value={order} onChange={e=>setOrder(e.target.value)}/></label><label>Status<select value={active} onChange={e=>setActive(e.target.value)}><option value="active">Active</option><option value="inactive">Inactive</option></select></label></div>{error&&<p className="error">{error}</p>}<div className="actions"><button type="button" className="secondary" onClick={()=>setShow(false)}>Cancel</button><button className="primary" disabled={busy}>{busy?'Saving…':editing?'Update master':'Save master'}</button></div></form></div>}
  </section>
 }
-\nexport default function MasterManagement({schoolId,onNavigate}:{schoolId:string;onNavigate:(module:string)=>void}) {
+
+export default function MasterManagement({schoolId,onNavigate}:{schoolId:string;onNavigate:(module:string)=>void}) {
  const [counts,setCounts]=useState<Record<string,number>>({})
  const [search,setSearch]=useState('')
  const [selected,setSelected]=useState('All')
