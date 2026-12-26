@@ -1,4 +1,4 @@
-const CACHE = 'smart-school-shell-v1';
+const CACHE = 'smart-school-shell-v2';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/pwa-icon.svg'];
 
 self.addEventListener('install', (event) => {
