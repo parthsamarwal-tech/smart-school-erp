@@ -671,3 +671,52 @@ a{color:#087e78}
 .admission-workflow-guide span{padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #dce5ef;font-weight:700}
 .admission-workflow-guide i{font-style:normal;color:#7a92aa}
 .admission-workflow-guide small{flex-basis:100%;color:#71869a;font-size:11px}
+
+/* Unified modern Add / Edit experience across ERP modules */
+.erp-record-form{
+  position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:19px 22px;margin:22px 0 26px;padding:24px;
+  border:1px solid #e2eaf1;border-radius:18px;
+  background:linear-gradient(145deg,#ffffff 0%,#fbfdff 100%);
+  box-shadow:0 10px 30px rgba(24,55,80,.055)
+}
+.erp-form-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:0 0 18px;margin:0 0 2px;border-bottom:1px solid #e9eff4}
+.erp-form-heading>div{display:grid;gap:5px}
+.erp-form-kicker{font-size:9px;letter-spacing:1.55px;font-weight:800;color:#078078}
+.erp-form-heading b{font:800 18px Manrope,sans-serif;color:#173650;letter-spacing:-.35px}
+.erp-form-heading small{font-size:11px;line-height:1.5;color:#8292a2}
+.erp-record-form>label{display:grid;align-content:start;gap:8px;min-width:0;
+  color:#40576e;font-size:11px;font-weight:700;letter-spacing:.12px}
+.erp-record-form>label input,.erp-record-form>label select,.erp-record-form>label textarea{
+  width:100%;min-width:0;min-height:45px;border:1px solid #dce5ed;border-radius:11px;
+  background:#fbfdff;padding:11px 13px;color:#19354f;font-size:12px;
+  transition:border-color .18s,box-shadow .18s,background .18s}
+.erp-record-form>label textarea{min-height:96px;resize:vertical}
+.erp-record-form>label input:hover,.erp-record-form>label select:hover,.erp-record-form>label textarea:hover{border-color:#b9cbd8}
+.erp-record-form>label input:focus,.erp-record-form>label select:focus,.erp-record-form>label textarea:focus{
+  outline:0;border-color:#15958b;background:#fff;box-shadow:0 0 0 4px rgba(8,126,120,.10)}
+.erp-record-form>label input[type=file]{padding:10px;background:#f6fafc;border-style:dashed}
+.erp-record-form>button.primary{grid-column:1/-1;justify-self:end;min-width:190px;min-height:46px}
+.erp-record-form .secondary{white-space:nowrap}
+.panel form:not(.accounts-form-grid):not(.form-grid):not(.student-form):not(.login-form){
+  --form-control-radius:11px
+}
+.panel form:not(.accounts-form-grid) label{color:#40576e}
+.panel form:not(.accounts-form-grid) input:not([type=file]),
+.panel form:not(.accounts-form-grid) select,
+.panel form:not(.accounts-form-grid) textarea{
+  border-radius:11px;border:1px solid #dce5ed;background:#fbfdff;
+  color:#19354f;transition:border-color .18s,box-shadow .18s,background .18s
+}
+.panel form:not(.accounts-form-grid) input:focus,
+.panel form:not(.accounts-form-grid) select:focus,
+.panel form:not(.accounts-form-grid) textarea:focus{
+  outline:0;border-color:#15958b;background:#fff;box-shadow:0 0 0 4px rgba(8,126,120,.10)
+}
+.panel form:not(.accounts-form-grid) button.primary{min-height:44px;border-radius:11px}
+@media(max-width:680px){
+ .erp-record-form{grid-template-columns:1fr;padding:17px;gap:15px}
+ .erp-form-heading{align-items:flex-start;flex-direction:column}
+ .erp-record-form>button.primary{width:100%;justify-self:stretch}
+}
