@@ -105,6 +105,7 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
  const [timetableLookups,setTimetableLookups]=useState({classes:[] as Record<string,any>[],sections:[] as Record<string,any>[],subjects:[] as Record<string,any>[],teachers:[] as Record<string,any>[]})
  const [timetableDraft,setTimetableDraft]=useState({class_id:'',section_id:'',subject_id:'',teacher_employee_id:'',weekday:'1',starts_at:'09:00',ends_at:'09:45',room:''})
  const [academicDraft,setAcademicDraft]=useState({session_name:'',starts_on:'',ends_on:'',class_name:'',sort_order:'0',section_class_id:'',section_name:''})
+ const [academicSubjectDraft,setAcademicSubjectDraft]=useState({id:'',class_id:'',name:'',code:'',subject_category:'Core',subject_type:'Theory',max_marks:'100',passing_marks:'33',status:'Active'})
  const [error,setError]=useState('')
  const [notice,setNotice]=useState('')
  const [busy,setBusy]=useState(false)
@@ -222,6 +223,19 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
   setBusy(true);setError('');const {data:savedRecord,error}=editingRecordId?await client.from(cfg.table).update(Object.fromEntries(Object.entries(payload).filter(([key])=>key!=='school_id'))).eq('id',editingRecordId).eq('school_id',schoolId).select('*').single():await client.from(cfg.table).insert(payload).select('*').single()
   if(error){setError(error.message);if(uploadedDocumentPath){const cleanup=await client.storage.from('student-documents').remove([uploadedDocumentPath]);if(cleanup.error)setError(error.message+' (Uploaded file cleanup also needs administrator review.)')}}else{setDraft(cfg.table==='account_transactions'?{txn_date:todayLocal}:{});setDocumentFile(null);setNotice(editingRecordId?'Record updated successfully.':cfg.table==='admission_enquiries'?'Enquiry '+savedRecord.enquiry_no+' generated automatically. Record saved.':cfg.table==='student_documents'?'Document uploaded and linked to the student record.':'Record saved successfully.');setEditingRecordId('');await load()}setBusy(false)
  }
+ const saveAcademicSubject=async(e:FormEvent)=>{
+  e.preventDefault()
+  if(!academicSubjectDraft.class_id||!academicSubjectDraft.name.trim()){setError('Select a class and enter a subject name.');return}
+  const maximum=Number(academicSubjectDraft.max_marks),passing=Number(academicSubjectDraft.passing_marks)
+  if(!Number.isFinite(maximum)||maximum<=0||!Number.isFinite(passing)||passing<0||passing>maximum){setError('Enter valid maximum and passing marks; passing marks cannot exceed maximum marks.');return}
+  setBusy(true);setError('');setNotice('')
+  const payload={school_id:schoolId,class_id:academicSubjectDraft.class_id,name:academicSubjectDraft.name.trim(),code:academicSubjectDraft.code.trim()||null,subject_category:academicSubjectDraft.subject_category,subject_type:academicSubjectDraft.subject_type,max_marks:maximum,passing_marks:passing,status:academicSubjectDraft.status}
+  const result=academicSubjectDraft.id?await client.from('subjects').update(payload).eq('id',academicSubjectDraft.id).eq('school_id',schoolId):await client.from('subjects').insert(payload)
+  if(result.error)setError(result.error.message)
+  else{setAcademicSubjectDraft({id:'',class_id:'',name:'',code:'',subject_category:'Core',subject_type:'Theory',max_marks:'100',passing_marks:'33',status:'Active'});setNotice(academicSubjectDraft.id?'Subject updated successfully.':'Subject added successfully.');await load()}
+  setBusy(false)
+ }
+ const editAcademicSubject=(subject:Record<string,any>)=>{setAcademicSubjectDraft({id:subject.id,class_id:subject.class_id||'',name:subject.name||'',code:subject.code||'',subject_category:subject.subject_category||'Core',subject_type:subject.subject_type||'Theory',max_marks:String(subject.max_marks??100),passing_marks:String(subject.passing_marks??33),status:subject.status||'Active'});window.scrollTo({top:0,behavior:'smooth'})}
  const saveAcademicMaster=async(e:FormEvent)=>{
   e.preventDefault();setBusy(true);setError('');setNotice('')
   let result:any
@@ -358,9 +372,22 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
      <form className="academics-form academics-form-two" onSubmit={saveAcademicMaster}><label>Class<select required value={academicDraft.section_class_id} onChange={e=>setAcademicDraft({...academicDraft,section_class_id:e.target.value})}><option value="">Select class</option>{academicClasses.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label><label>Section name<input required value={academicDraft.section_name} onChange={e=>setAcademicDraft({...academicDraft,section_name:e.target.value})} placeholder="A"/></label><button className="primary" disabled={busy}>＋ Add section</button></form>
      <div className="academics-table-wrap"><table><thead><tr><th>Class</th><th>Sections</th></tr></thead><tbody>{academicClasses.length?academicClasses.map(x=><tr key={x.id}><td><strong>{x.name}</strong></td><td><div className="academics-section-pills">{academicSections.filter(s=>s.class_id===x.id).map(s=><span key={s.id}>{s.name}</span>)}</div></td></tr>):<tr><td colSpan={2} className="academics-empty">Add a class before creating sections.</td></tr>}</tbody></table></div>
     </section>
+    <section className="academics-card academics-card-wide"><div className="academics-card-head"><span className="academics-card-icon subjects-icon">＋</span><div><h4>{academicSubjectDraft.id?"Edit subject":"Add subject"}</h4><p>Create a class-specific subject with its own marks configuration.</p></div></div>
+     <form className="academics-form academics-subject-form" onSubmit={saveAcademicSubject}>
+      <label>Class<select required value={academicSubjectDraft.class_id} onChange={e=>setAcademicSubjectDraft({...academicSubjectDraft,class_id:e.target.value})}><option value="">Select class</option>{academicClasses.map(x=><option key={x.id} value={x.id}>{x.name}{x.stream?" · "+x.stream:""}</option>)}</select></label>
+      <label>Subject name<input required value={academicSubjectDraft.name} onChange={e=>setAcademicSubjectDraft({...academicSubjectDraft,name:e.target.value})} placeholder="e.g. Mathematics"/></label>
+      <label>Subject code<input value={academicSubjectDraft.code} onChange={e=>setAcademicSubjectDraft({...academicSubjectDraft,code:e.target.value})} placeholder="Optional code"/></label>
+      <label>Category<select value={academicSubjectDraft.subject_category} onChange={e=>setAcademicSubjectDraft({...academicSubjectDraft,subject_category:e.target.value})}><option>Core</option><option>Elective</option><option>Optional</option><option>Co-curricular</option><option>Vocational</option></select></label>
+      <label>Subject type<select value={academicSubjectDraft.subject_type} onChange={e=>setAcademicSubjectDraft({...academicSubjectDraft,subject_type:e.target.value})}><option>Theory</option><option>Practical</option><option>Theory + Practical</option><option>Activity</option></select></label>
+      <label>Maximum marks<input type="number" min="1" step="0.01" required value={academicSubjectDraft.max_marks} onChange={e=>setAcademicSubjectDraft({...academicSubjectDraft,max_marks:e.target.value})}/></label>
+      <label>Passing marks<input type="number" min="0" step="0.01" required value={academicSubjectDraft.passing_marks} onChange={e=>setAcademicSubjectDraft({...academicSubjectDraft,passing_marks:e.target.value})}/></label>
+      <label>Status<select value={academicSubjectDraft.status} onChange={e=>setAcademicSubjectDraft({...academicSubjectDraft,status:e.target.value})}><option>Active</option><option>Inactive</option></select></label>
+      <div className="academics-form-actions"><button className="primary" disabled={busy}>{busy?"Saving…":academicSubjectDraft.id?"Update subject":"Add subject"}</button>{academicSubjectDraft.id&&<button type="button" className="secondary" onClick={()=>setAcademicSubjectDraft({id:"",class_id:"",name:"",code:"",subject_category:"Core",subject_type:"Theory",max_marks:"100",passing_marks:"33",status:"Active"})}>Cancel</button>}</div>
+     </form>
+    </section>
     <section className="academics-card academics-card-wide academics-subjects-card"><div className="academics-card-head"><span className="academics-card-icon subjects-icon">✎</span><div><h4>Subjects</h4><p>Maintain the subject catalogue used across classes and examinations.</p></div><span className="academics-count">{rows.length} records</span></div>
      <p className="muted">Class-wise standard subjects are preloaded. Subject code, category, stream, type, maximum marks, passing marks and active status are maintained in the master.</p>
-     {academicClasses.map(cls=><div className="academics-table-wrap" key={cls.id} style={{marginTop:14}}><h4 style={{padding:'12px 14px 0'}}>{cls.name}{cls.stream?' · '+cls.stream:''}</h4><table><thead><tr><th>Subject</th><th>Code</th><th>Category</th><th>Type</th><th>Max</th><th>Pass</th><th>Status</th></tr></thead><tbody>{rows.filter(s=>s.class_id===cls.id).map(s=><tr key={s.id}><td><strong>{s.name}</strong></td><td>{s.code||'—'}</td><td>{s.subject_category||'Core'}</td><td>{s.subject_type||'Theory'}</td><td>{s.max_marks??100}</td><td>{s.passing_marks??33}</td><td>{s.status||'Active'}</td></tr>)}{!rows.some(s=>s.class_id===cls.id)&&<tr><td colSpan={7} className="academics-empty">No subjects configured for this class.</td></tr>}</tbody></table></div>)}
+     {academicClasses.map(cls=><div className="academics-table-wrap" key={cls.id} style={{marginTop:14}}><h4 style={{padding:'12px 14px 0'}}>{cls.name}{cls.stream?' · '+cls.stream:''}</h4><table><thead><tr><th>Subject</th><th>Code</th><th>Category</th><th>Type</th><th>Max</th><th>Pass</th><th>Status</th><th>Actions</th></tr></thead><tbody>{rows.filter(s=>s.class_id===cls.id).map(s=><tr key={s.id}><td><strong>{s.name}</strong></td><td>{s.code||'—'}</td><td>{s.subject_category||'Core'}</td><td>{s.subject_type||'Theory'}</td><td>{s.max_marks??100}</td><td>{s.passing_marks??33}</td><td>{s.status||'Active'}</td><td><button type="button" className="secondary" onClick={()=>editAcademicSubject(s)}>Edit</button></td></tr>)}{!rows.some(s=>s.class_id===cls.id)&&<tr><td colSpan={7} className="academics-empty">No subjects configured for this class.</td></tr>}</tbody></table></div>)}
     </section>
    </div>
   </div>}
