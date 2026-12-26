@@ -27,14 +27,14 @@ const categories: MasterCategory[] = [
  ]},
  { name:"Academic", icon:"📚", items:[
   {name:"Class Master",table:"classes",module:"Academics",note:"Manage existing ERP records"},
-  {name:"Section Master"},
-  {name:"Class-Section Mapping"},
+  {name:"Section Master",module:"Academics",note:"Manage class-linked sections"},
+  {name:"Class-Section Mapping",module:"Academics",note:"Manage class and section assignments"},
   {name:"Stream Master"},
   {name:"Subject Master",table:"subjects",module:"Academics",note:"Manage existing ERP records"},
   {name:"Subject Category Master"},
   {name:"Subject Group Master"},
   {name:"Subject Type Master"},
-  {name:"Class-Subject Mapping"},
+  {name:"Class-Subject Mapping",module:"Academics",note:"Manage class and subject assignments"},
   {name:"Optional Subject Master"},
   {name:"Medium of Instruction Master"},
   {name:"Academic Grade Master"},
@@ -264,7 +264,7 @@ function MasterRecords({schoolId}:{schoolId:string}) {
  const [show,setShow]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
  const [audit,setAudit]=useState<any[]>([]),[page,setPage]=useState(1);const fileRef=useRef<HTMLInputElement>(null);const pageSize=10
  const group=categories.find(x=>x.name===category)||categories[0], item=group.items.find(x=>x.name===master)||group.items[0]
- const key=(v:string)=>v.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')
+ const key=(v:string)=>v.toLowerCase().replace(/\\s+master$/,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')
  const categoryKey=key(category),masterKey=key(master)
  const load=async()=>{if(!schoolId)return;const {data,error}=await db.from('school_lookup_masters').select('*').eq('school_id',schoolId).order('display_order').order('master_name');if(error){setError(error.message);return}setAll(data||[]);setRows((data||[]).filter((x:any)=>x.category_key===categoryKey&&x.master_key===masterKey));const log=await db.from('school_master_audit_logs').select('*').eq('school_id',schoolId).eq('category_key',categoryKey).eq('master_key',masterKey).order('created_at',{ascending:false}).limit(12);if(!log.error)setAudit(log.data||[])}
  useEffect(()=>{void load()},[schoolId,categoryKey,masterKey])
