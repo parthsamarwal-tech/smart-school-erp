@@ -654,3 +654,8 @@ a{color:#087e78}
 .register-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid #e8edf3;color:#687d91;font-size:11px}
 .register-pagination>div{display:flex;align-items:center;gap:10px}
 @media(max-width:620px){.register-toolbar{align-items:stretch}.register-search{max-width:none;min-width:100%}.register-pagination{align-items:flex-start;flex-direction:column}.register-pagination>div{width:100%;justify-content:space-between}}
+
+.form-section-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid #e8edf3;color:#29445f;font-size:13px}
+.register-row-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.danger-action{color:#b42318!important;border-color:#f1c8c4!important}
+.danger-action:hover{background:#fff4f2!important}
