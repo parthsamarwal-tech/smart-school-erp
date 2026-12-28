@@ -6,7 +6,7 @@ type Preview = { write_action: WriteAction; school_id: string; data: Record<stri
 
 const endpoint = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/smart-school-ai`
 
-export default function AIAssistantWidget({ schoolId }: { schoolId: string }) {
+export default function AIAssistantWidget({ schoolId, parentMode = false }: { schoolId: string; parentMode?: boolean }) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [listening, setListening] = useState(false)
@@ -40,7 +40,7 @@ export default function AIAssistantWidget({ schoolId }: { schoolId: string }) {
   useEffect(() => () => { recognitionRef.current?.stop?.(); window.speechSynthesis?.cancel() }, [])
 
   useEffect(() => {
-    if (!open || !schoolId) return
+    if (!open || !schoolId || parentMode) return
     let alive = true
     void (async () => {
       const { createClient } = await import('@supabase/supabase-js')
@@ -53,7 +53,7 @@ export default function AIAssistantWidget({ schoolId }: { schoolId: string }) {
       if (alive) { setClasses(classRows || []); setSections(sectionRows || []); setStudents(studentRows || []) }
     })()
     return () => { alive = false }
-  }, [open, schoolId])
+  }, [open, schoolId, parentMode])
 
   const speak = (text: string) => {
     if (!speaking || !('speechSynthesis' in window)) return
@@ -82,7 +82,7 @@ export default function AIAssistantWidget({ schoolId }: { schoolId: string }) {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}`, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY as string },
-        body: JSON.stringify({ messages: next.slice(-12), school_id: schoolId, ...(action ? { action } : {}) }),
+        body: JSON.stringify({ messages: next.slice(-12), school_id: schoolId, ...(action && !parentMode ? { action } : {}) }),
       })
       const payload = await response.json()
       if (!response.ok) throw new Error(payload.error || 'AI Assistant could not respond. Please try again.')
@@ -93,6 +93,7 @@ export default function AIAssistantWidget({ schoolId }: { schoolId: string }) {
   }
 
   const requestWrite = async (action: WriteAction, data: Record<string, unknown>, confirmed = false) => {
+    if (parentMode) { setError('Parent AI is read-only. Ask only about your linked child’s profile, published results, progress and fee details.'); return }
     if (!schoolId) { setError('Please select a school workspace first.'); return }
     setBusy(true); setError('')
     try {
@@ -203,7 +204,7 @@ export default function AIAssistantWidget({ schoolId }: { schoolId: string }) {
         {error && <p className="ai-assistant-error">{error}</p>}
         <form className="ai-assistant-compose" onSubmit={event => { event.preventDefault(); void sendMessage() }}>
           <button type="button" className={listening ? 'active' : ''} onClick={startVoice} aria-label="Voice input" title="Speak">🎙</button>
-          <input value={input} onChange={event => setInput(event.target.value)} placeholder="Ask anything about your school…" aria-label="Message" />
+          <input value={input} onChange={event => setInput(event.target.value)} placeholder="Ask about your child’s results, progress or fees…" aria-label="Message" />
           <button type="submit" disabled={busy || !input.trim()} aria-label="Send message">➤</button>
         </form>
         <div className="ai-assistant-foot"><span>AI answers may need verification.</span><button type="button" onClick={() => setSpeaking(value => !value)}>{speaking ? '🔊 Voice on' : '🔇 Voice off'}</button></div>
