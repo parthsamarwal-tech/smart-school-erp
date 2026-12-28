@@ -163,3 +163,30 @@ body{min-width:320px}
 @media(prefers-reduced-motion:reduce){
   .app *,.app *:before,.app *:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Phase 3 — reusable operational UI primitives */
+.erp-status-badge{display:inline-flex;align-items:center;max-width:100%;padding:4px 9px;border:1px solid transparent;border-radius:999px;font-size:11px;font-weight:700;line-height:1.35;text-transform:capitalize;white-space:normal}
+.erp-status-success{color:#166534;background:#ecfdf3;border-color:#bbf7d0}
+.erp-status-danger{color:#991b1b;background:#fef2f2;border-color:#fecaca}
+.erp-status-warning{color:#92400e;background:#fffbeb;border-color:#fde68a}
+.erp-status-neutral{color:#475569;background:#f1f5f9;border-color:#e2e8f0}
+.erp-empty-state{display:flex;min-height:130px;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:var(--erp2-muted)}
+.erp-empty-state>strong{color:var(--erp2-ink);font-size:14px}
+.erp-empty-state p{margin:0;max-width:420px;font-size:12px;line-height:1.6}
+.erp-empty-icon{display:grid;width:38px;height:38px;place-items:center;border-radius:12px;background:var(--erp2-brand-soft);color:var(--erp2-brand);font-size:19px}
+.erp-empty-action{margin-top:5px}
+.erp-loading-state{display:flex;align-items:center;justify-content:center;gap:10px;padding:24px;color:var(--erp2-muted);font-size:13px}
+.erp-loading-spinner{width:17px;height:17px;border:2px solid #dbe2f0;border-top-color:var(--erp2-brand);border-radius:50%;animation:erp-spin .8s linear infinite}
+@keyframes erp-spin{to{transform:rotate(360deg)}}
+.erp-form-field{display:flex;min-width:0;flex-direction:column;gap:6px}
+.erp-form-field>span{color:var(--erp2-ink);font-size:12px;font-weight:650}
+.erp-form-field>span b,.erp-field-error{color:#b91c1c}
+.erp-form-field>small{color:var(--erp2-muted);font-size:11px}
+.erp-dialog-backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.48);backdrop-filter:blur(3px)}
+.erp-confirm-dialog{width:min(100%,440px);padding:23px;border:1px solid var(--erp2-line);border-radius:17px;background:#fff;box-shadow:0 24px 70px rgba(15,23,42,.22)}
+.erp-confirm-dialog h3{margin:0;color:var(--erp2-ink);font-size:18px}
+.erp-confirm-dialog p{margin:10px 0 22px;color:var(--erp2-muted);font-size:13px;line-height:1.65}
+.erp-confirm-dialog>div{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.erp-confirm-dialog .danger-action{border:1px solid #fecaca;border-radius:9px;padding:9px 14px;color:#991b1b;background:#fef2f2;font-weight:700}
+@media(prefers-reduced-motion:reduce){.erp-loading-spinner{animation:none}}
