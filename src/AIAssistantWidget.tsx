@@ -6,6 +6,24 @@ type Preview = { write_action: WriteAction; school_id: string; data: Record<stri
 
 const endpoint = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/smart-school-ai`
 
+
+function renderAssistantText(raw: string) {
+  const normalized = raw.replace(/\\\*\\\*/g, '**').replace(/\\\*/g, '*').replace(/\\x60/g, '\x60').replace(/\r\n/g, '\n')
+  const lines = normalized.split('\n')
+  return <div className="ai-rich-text">{lines.map((line, index) => {
+    const trimmed = line.trim()
+    if (!trimmed) return <div key={index} className="ai-rich-spacer" />
+    const bullet = /^(?:\*|•|-)\s+/.test(trimmed)
+    const content = bullet ? trimmed.replace(/^(?:\*|•|-)\s+/, '') : line
+    const parts = content.split(/(\*\*.*?\*\*|\x60[^\x60]*\x60)/g)
+    return <div key={index} className={bullet ? 'ai-rich-bullet' : undefined}>{bullet ? '• ' : ''}{parts.map((part, partIndex) => {
+      if (part.startsWith('**') && part.endsWith('**')) return <strong key={partIndex}>{part.slice(2, -2)}</strong>
+      if (part.startsWith('\x60') && part.endsWith('\x60')) return <code key={partIndex}>{part.slice(1, -1)}</code>
+      return <span key={partIndex}>{part}</span>
+    })}</div>
+  })}</div>
+}
+
 export default function AIAssistantWidget({ schoolId, parentMode = false }: { schoolId: string; parentMode?: boolean }) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -164,7 +182,7 @@ export default function AIAssistantWidget({ schoolId, parentMode = false }: { sc
       {open && <section className="ai-assistant-panel" aria-label="Smart School AI Assistant" onClick={event => event.stopPropagation()}>
         <header className="ai-assistant-head"><div className="ai-assistant-avatar">✦</div><div><strong>Smart School AI</strong><small>Hindi · English · Hinglish</small></div><button type="button" aria-label="Close assistant" onClick={() => setOpen(false)}>×</button></header>
         <div className="ai-assistant-messages" ref={messagesContainerRef}>
-          {messages.map((message, index) => <div key={index} className={`ai-message ${message.role}`}><span>{message.content}</span>{message.role === 'assistant' && <button type="button" className="ai-speak" title="Read aloud" onClick={() => speak(message.content)}>🔊</button>}</div>)}
+          {messages.map((message, index) => <div key={index} className={`ai-message ${message.role}`}>{message.role === 'assistant' ? renderAssistantText(message.content) : <span>{message.content}</span>}{message.role === 'assistant' && <button type="button" className="ai-speak" title="Read aloud" onClick={() => speak(message.content)}>🔊</button>}</div>)}
           {busy && <div className="ai-message assistant ai-typing">Thinking…</div>}
         </div>
         {parentMode ? <div className="ai-assistant-actions">
@@ -222,7 +240,7 @@ export default function AIAssistantWidget({ schoolId, parentMode = false }: { sc
         .ai-assistant-panel{position:absolute;right:0;bottom:66px;width:min(410px,calc(100vw - 28px));height:min(700px,calc(100dvh - 120px));background:#fff;border:1px solid #dfe8ef;border-radius:18px;box-shadow:0 24px 70px #102a4330;display:flex;flex-direction:column;overflow:hidden}
         .ai-assistant-head{display:flex;align-items:center;gap:11px;padding:15px 17px;background:#102a43;color:#fff}.ai-assistant-avatar{width:36px;height:36px;display:grid;place-items:center;background:#d8f2ef;color:#087e78;border-radius:12px;font-size:20px}
         .ai-assistant-head strong,.ai-assistant-head small{display:block}.ai-assistant-head strong{font-size:13px}.ai-assistant-head small{font-size:10px;color:#c5d7e5;margin-top:3px}.ai-assistant-head button{margin-left:auto;background:transparent;border:0;color:#fff;font-size:24px;cursor:pointer}
-        .ai-assistant-messages{flex:1;min-height:90px;overflow:auto;padding:16px;background:#f5f8fc;display:flex;flex-direction:column;gap:10px}.ai-message{max-width:88%;padding:11px 12px;border-radius:13px;font-size:12px;line-height:1.55;white-space:pre-wrap;display:flex;gap:7px;align-items:flex-start}
+        .ai-rich-text{display:flex;flex-direction:column;gap:3px;min-width:0}.ai-rich-text strong{font-weight:750;color:#173b56}.ai-rich-text code{font-family:ui-monospace,monospace;background:#edf2f7;border-radius:4px;padding:1px 4px;font-size:.94em}.ai-rich-bullet{padding-left:2px}.ai-rich-spacer{height:4px}.ai-assistant-messages{flex:1;min-height:90px;overflow:auto;padding:16px;background:#f5f8fc;display:flex;flex-direction:column;gap:10px}.ai-message{max-width:88%;padding:11px 12px;border-radius:13px;font-size:12px;line-height:1.55;white-space:pre-wrap;display:flex;gap:7px;align-items:flex-start}
         .ai-message.assistant{align-self:flex-start;background:#fff;color:#233c55;border:1px solid #e4ebf2;border-bottom-left-radius:4px}.ai-message.user{align-self:flex-end;background:#087e78;color:#fff;border-bottom-right-radius:4px}.ai-speak{border:0;background:transparent;padding:0;cursor:pointer;font-size:12px}.ai-typing{color:#71839a;font-style:italic}
         .ai-assistant-actions{display:flex;gap:6px;flex-wrap:wrap;padding:8px 11px 0}.ai-assistant-actions button{border:1px solid #cfe2e8;border-radius:16px;padding:6px 9px;background:#f0f8f8;color:#126b68;font-size:10px;font-weight:700;cursor:pointer}.ai-assistant-actions button:disabled{opacity:.5;cursor:not-allowed}
         .ai-write-form{margin:9px 11px 0;padding:11px;border:1px solid #dce8ef;border-radius:12px;background:#fbfdff;display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:220px;overflow:auto}.ai-write-title{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:#17324b;font-size:12px}.ai-write-title button{border:0;background:none;font-size:20px}.ai-write-form label{display:grid;gap:4px;color:#52677c;font-size:10px}.ai-write-form input,.ai-write-form select,.ai-write-form textarea{width:100%;min-width:0;border:1px solid #dbe4ee;border-radius:8px;padding:8px;font:11px 'DM Sans',sans-serif;background:white}.ai-write-submit{grid-column:1/-1;border:0;border-radius:9px;background:#176f70;color:#fff;padding:9px;font-size:11px;font-weight:700}
