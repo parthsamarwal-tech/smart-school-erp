@@ -36,7 +36,10 @@ export default function AIAssistantWidget({ schoolId, parentMode = false }: { sc
 
   const selectedSections = useMemo(() => sections.filter(section => section.class_id === studentClass), [sections, studentClass])
 
-  useEffect(() => {\n    const container = messagesContainerRef.current\n    if (container) container.scrollTop = container.scrollHeight\n  }, [messages, open, preview, writeMode])
+  useEffect(() => {
+    const container = messagesContainerRef.current
+    if (container) container.scrollTop = container.scrollHeight
+  }, [messages, open, preview, writeMode])
   useEffect(() => () => { recognitionRef.current?.stop?.(); window.speechSynthesis?.cancel() }, [])
 
   useEffect(() => {
