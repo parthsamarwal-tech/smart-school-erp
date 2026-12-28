@@ -208,11 +208,11 @@ export default function AIAssistantWidget({ schoolId, parentMode = false }: { sc
           <div><button type="button" className="ai-confirm-cancel" disabled={busy} onClick={() => setPreview(null)}>Cancel</button><button type="button" className="ai-confirm-save" disabled={busy} onClick={() => void requestWrite(preview.write_action, preview.data, true)}>Confirm & Save</button></div>
         </div>}
         {error && <p className="ai-assistant-error">{error}</p>}
-        <form className="ai-assistant-compose" onSubmit={event => { event.preventDefault(); void sendMessage() }}>
+        <div className="ai-assistant-compose" role="group" aria-label="Send a message">
           <button type="button" className={listening ? 'active' : ''} onClick={startVoice} aria-label="Voice input" title="Speak">🎙</button>
-          <input value={input} onChange={event => setInput(event.target.value)} placeholder="Ask about your child’s results, progress or fees…" aria-label="Message" />
-          <button type="submit" disabled={busy || !input.trim()} aria-label="Send message">➤</button>
-        </form>
+          <input value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.stopPropagation(); void sendMessage() } }} placeholder="Ask about your child’s results, progress or fees…" aria-label="Message" />
+          <button type="button" disabled={busy || !input.trim()} aria-label="Send message" onClick={event => { event.preventDefault(); event.stopPropagation(); void sendMessage() }}>➤</button>
+        </div>
         <div className="ai-assistant-foot"><span>AI answers may need verification.</span><button type="button" onClick={() => setSpeaking(value => !value)}>{speaking ? '🔊 Voice on' : '🔇 Voice off'}</button></div>
       </section>}
       <button type="button" className="ai-assistant-launcher" onClick={() => setOpen(value => !value)} aria-label={open ? 'Close AI Assistant' : 'Open AI Assistant'}>{open ? '×' : '✦'} <span>{open ? 'Close' : 'AI Assistant'}</span></button>
