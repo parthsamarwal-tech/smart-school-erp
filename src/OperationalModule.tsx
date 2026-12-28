@@ -289,23 +289,33 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
  const deleteExam=async(x:Record<string,any>)=>{if(!window.confirm('Delete '+x.name+'? Exams with recorded marks cannot be deleted.'))return;setBusy(true);setError('');const {count,error}=await client.from('exam_marks').select('id',{count:'exact',head:true}).eq('school_id',schoolId).eq('exam_id',x.id);if(error){setError(error.message);setBusy(false);return}if((count||0)>0){setError('This exam has recorded marks and cannot be deleted.');setBusy(false);return}const result=await client.from('exams').delete().eq('id',x.id).eq('school_id',schoolId);if(result.error)setError(result.error.message);else{setNotice('Exam master deleted.');if(editingExamId===x.id)setEditingExamId('');await load()}setBusy(false)}
 
  const csvCell=(value:any)=>'"'+String(value??'').replace(/"/g,'""')+'"'
- const downloadExamMarksCsv=()=>{
-   setExamCsvFallback(null);setExamCsvStatus('CSV generation started…');setError('');setNotice('')
+ const downloadExamMarksCsv=async()=>{
+   setExamCsvFallback(null);setExamCsvStatus('Loading students and subjects…');setError('');setNotice('')
    const fail=(message:string)=>{setExamCsvStatus('CSV not generated: '+message);setError(message)}
    try{
+    if(!schoolId){fail('School workspace is not selected. Sign in again and select your school.');return}
     if(!bulkExamId||!bulkClassId||!bulkSectionId){fail('Please select Exam, Class and Section first.');return}
     const selectedExam=exams.find(x=>x.id===bulkExamId)
     if(!selectedExam){fail('Selected exam was not found. Refresh this page and select the exam again.');return}
-    if(Array.isArray(selectedExam.applicable_class_ids)&&selectedExam.applicable_class_ids.length&&!selectedExam.applicable_class_ids.includes(bulkClassId)){fail('Selected exam is not assigned to this class. Choose a class assigned to this exam.');return}
-    // Use data already loaded for this screen; every validation now updates the visible status.
-    const classStudents=students.filter(st=>st.class_id===bulkClassId&&st.section_id===bulkSectionId)
-    const classSubjects=examSubjects.filter(sub=>sub.class_id===bulkClassId)
-    if(!students.length||!examSubjects.length){fail('Student or subject data is empty/not loaded. Refresh the page and check Academics and Students.');return}
-    if(!classStudents.length){fail('No students found for the selected class and section. Check student class/section assignments.');return}
-    if(!classSubjects.length){fail('No subjects are mapped to the selected class. Add/map subjects in Academics first.');return}
+    if(Array.isArray(selectedExam.applicable_class_ids)&&selectedExam.applicable_class_ids.length&&!selectedExam.applicable_class_ids.includes(bulkClassId)){fail('Selected exam is not assigned to the selected class.');return}
+    // Fetch current school-scoped records at click time rather than relying on possibly stale component state.
+    const [studentResult,subjectResult]=await Promise.all([
+     client.from('students').select('id,admission_no,student_code,first_name,last_name,class_id,section_id').eq('school_id',schoolId).order('first_name'),
+     client.from('subjects').select('id,name,class_id,max_marks,passing_marks').eq('school_id',schoolId).order('name')
+    ])
+    if(studentResult.error){fail('Students could not be loaded: '+studentResult.error.message);return}
+    if(subjectResult.error){fail('Subjects could not be loaded: '+subjectResult.error.message);return}
+    const loadedStudents=studentResult.data||[]
+    const loadedSubjects=subjectResult.data||[]
+    if(!loadedStudents.length){fail('No student records are visible for this school. Check Students module and school access permissions.');return}
+    if(!loadedSubjects.length){fail('No subject records are visible for this school. Add/map subjects in Academics first.');return}
+    const classStudents=loadedStudents.filter(st=>st.class_id===bulkClassId&&st.section_id===bulkSectionId)
+    const classSubjects=loadedSubjects.filter(sub=>sub.class_id===bulkClassId)
+    if(!classStudents.length){fail('No students are assigned to the selected class and section. Verify student class/section assignments.');return}
+    if(!classSubjects.length){fail('No subjects are mapped to the selected class. Map subjects to this class in Academics first.');return}
     const sectionName=examSections.find(x=>x.id===bulkSectionId)?.name||''
     const className=examClasses.find(x=>x.id===bulkClassId)?.name||''
-    if(!sectionName||!className){fail('Class or section details are missing. Refresh and select them again.');return}
+    if(!sectionName||!className){fail('Class or section details are missing. Refresh the examination page and select them again.');return}
     const header=['Student Code','Student Name','Class','Section','Subject Name','Maximum Marks','Obtained Marks']
     const data=[header,...classStudents.flatMap(st=>classSubjects.map(sub=>[
      st.admission_no||st.student_code||'',((st.first_name||'')+' '+(st.last_name||'')).trim(),
