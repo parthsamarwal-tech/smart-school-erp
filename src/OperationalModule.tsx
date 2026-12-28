@@ -290,42 +290,42 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
 
  const csvCell=(value:any)=>'"'+String(value??'').replace(/"/g,'""')+'"'
  const downloadExamMarksCsv=()=>{
-  setExamCsvFallback(null);setExamCsvStatus('CSV generation started…');setError('');setNotice('')
-  if(!bulkExamId||!bulkClassId||!bulkSectionId){setError('Please select Exam, Class and Section first.');return}
-  const selectedExam=exams.find(x=>x.id===bulkExamId)
-  if(!selectedExam){setError('Selected exam was not found. Refresh this page and select the exam again.');return}
-  if(Array.isArray(selectedExam.applicable_class_ids)&&selectedExam.applicable_class_ids.length&&!selectedExam.applicable_class_ids.includes(bulkClassId)){setError('Selected exam is not assigned to this class.');return}
-  try{
-   // Use the examination data already loaded for this screen. Avoid a second
-   // Supabase request at download time, which could leave the button spinning.
-   const classStudents=students.filter(st=>st.class_id===bulkClassId&&st.section_id===bulkSectionId)
-   const classSubjects=examSubjects.filter(sub=>sub.class_id===bulkClassId)
-   if(!students.length||!examSubjects.length){setError('Exam data is still loading or could not be loaded. Refresh the page and try again.');return}
-   if(!classStudents.length){setError('No students found for this class and section. Check student class/section assignments.');return}
-   if(!classSubjects.length){setError('No subjects are mapped to this class. Add subjects in Academics first.');return}
-   const sectionName=examSections.find(x=>x.id===bulkSectionId)?.name||''
-   const className=examClasses.find(x=>x.id===bulkClassId)?.name||''
-   if(!sectionName||!className){setError('Class or section details are missing. Refresh and select them again.');return}
-   const header=['Student Code','Student Name','Class','Section','Subject Name','Maximum Marks','Obtained Marks']
-   const data=[header,...classStudents.flatMap(st=>classSubjects.map(sub=>[
-    st.admission_no||st.student_code||'',((st.first_name||'')+' '+(st.last_name||'')).trim(),
-    className,sectionName,sub.name,sub.max_marks??100,''
-   ]))]
-   const csv='\\uFEFF'+data.map(row=>row.map(csvCell).join(',')).join('\\r\\n')+'\\r\\n'
-   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'})
-   const url=URL.createObjectURL(blob)
-   const name='exam-marks-'+String(selectedExam.exam_code||'template').replace(/[^a-z0-9_-]+/gi,'-')+'-'+className.replace(/[^a-z0-9]+/gi,'-')+'-'+sectionName.replace(/[^a-z0-9]+/gi,'-')+'.csv'
-   setExamCsvFallback({url,name,rows:classStudents.length*classSubjects.length})
-   setExamCsvStatus('CSV ready: '+(classStudents.length*classSubjects.length)+' student-subject rows. Use the Download CSV link below.')
-   setNotice('CSV generated successfully.')
-   const downloadLink=document.createElement('a');downloadLink.href=url;downloadLink.download=name;downloadLink.style.display='none';document.body.appendChild(downloadLink);downloadLink.click();downloadLink.remove()
-   window.setTimeout(()=>URL.revokeObjectURL(url),60000)
-  }catch(err){
-   const message=err instanceof Error?err.message:'Could not generate the exam marks CSV.'
-   setExamCsvStatus('CSV not generated: '+message);setError(message)
+   setExamCsvFallback(null);setExamCsvStatus('CSV generation started…');setError('');setNotice('')
+   const fail=(message:string)=>{setExamCsvStatus('CSV not generated: '+message);setError(message)}
+   try{
+    if(!bulkExamId||!bulkClassId||!bulkSectionId){fail('Please select Exam, Class and Section first.');return}
+    const selectedExam=exams.find(x=>x.id===bulkExamId)
+    if(!selectedExam){fail('Selected exam was not found. Refresh this page and select the exam again.');return}
+    if(Array.isArray(selectedExam.applicable_class_ids)&&selectedExam.applicable_class_ids.length&&!selectedExam.applicable_class_ids.includes(bulkClassId)){fail('Selected exam is not assigned to this class. Choose a class assigned to this exam.');return}
+    // Use data already loaded for this screen; every validation now updates the visible status.
+    const classStudents=students.filter(st=>st.class_id===bulkClassId&&st.section_id===bulkSectionId)
+    const classSubjects=examSubjects.filter(sub=>sub.class_id===bulkClassId)
+    if(!students.length||!examSubjects.length){fail('Student or subject data is empty/not loaded. Refresh the page and check Academics and Students.');return}
+    if(!classStudents.length){fail('No students found for the selected class and section. Check student class/section assignments.');return}
+    if(!classSubjects.length){fail('No subjects are mapped to the selected class. Add/map subjects in Academics first.');return}
+    const sectionName=examSections.find(x=>x.id===bulkSectionId)?.name||''
+    const className=examClasses.find(x=>x.id===bulkClassId)?.name||''
+    if(!sectionName||!className){fail('Class or section details are missing. Refresh and select them again.');return}
+    const header=['Student Code','Student Name','Class','Section','Subject Name','Maximum Marks','Obtained Marks']
+    const data=[header,...classStudents.flatMap(st=>classSubjects.map(sub=>[
+     st.admission_no||st.student_code||'',((st.first_name||'')+' '+(st.last_name||'')).trim(),
+     className,sectionName,sub.name,sub.max_marks??100,''
+    ]))]
+    const csv='\uFEFF'+data.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n'
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'})
+    const url=URL.createObjectURL(blob)
+    const name='exam-marks-'+String(selectedExam.exam_code||'template').replace(/[^a-z0-9_-]+/gi,'-')+'-'+className.replace(/[^a-z0-9]+/gi,'-')+'-'+sectionName.replace(/[^a-z0-9]+/gi,'-')+'.csv'
+    setExamCsvFallback({url,name,rows:classStudents.length*classSubjects.length})
+    setExamCsvStatus('CSV ready: '+(classStudents.length*classSubjects.length)+' student-subject rows. Download CSV below.')
+    setNotice('CSV generated successfully.')
+    const downloadLink=document.createElement('a');downloadLink.href=url;downloadLink.download=name;downloadLink.style.display='none';document.body.appendChild(downloadLink);downloadLink.click();downloadLink.remove()
+    window.setTimeout(()=>URL.revokeObjectURL(url),300000)
+   }catch(err){
+    const message=err instanceof Error?err.message:'Could not generate the exam marks CSV.'
+    fail(message)
+   }
   }
- }
- const parseCsv=(source:string)=>{
+  const parseCsv=(source:string)=>{
   const records:string[][]=[];let row:string[]=[],value='',quoted=false
   for(let i=0;i<source.length;i++){
    const ch=source[i]
