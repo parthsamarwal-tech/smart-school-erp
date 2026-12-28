@@ -294,6 +294,28 @@ function MasterRecords({schoolId,selectedDefinition}:{schoolId:string;selectedDe
  </section>
 }
 
+
+function masterModuleForCategory(category:string):string {
+ const routes:Record<string,string>={
+  "School & Organization":"Settings",
+  "Academic":"Academics",
+  "Student":"Students",
+  "Admission":"Admissions",
+  "Examination":"Examinations",
+  "Fees & Finance":"Fees",
+  "Attendance & Leave":"Attendance",
+  "HR & Employee":"HR & Payroll",
+  "Timetable":"Timetable",
+  "Library":"Library",
+  "Transport":"Transport",
+  "Hostel":"Hostel Blocks",
+  "Inventory & Purchase":"Inventory",
+  "Communication":"AI Automation",
+  "General Configuration":"Settings"
+ }
+ return routes[category]||"Settings"
+}
+
 export default function MasterManagement({schoolId,onNavigate}:{schoolId:string;onNavigate:(module:string)=>void}) {
  const [counts,setCounts]=useState<Record<string,number>>({})
  const [search,setSearch]=useState('')
@@ -326,7 +348,7 @@ export default function MasterManagement({schoolId,onNavigate}:{schoolId:string;
   <MasterRecords schoolId={schoolId} selectedDefinition={focusMaster} />\n  <section className="panel"><div className="panel-head"><div><h3>Find a master</h3><p className="muted">Search all categories or filter by functional area.</p></div><input className="master-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search master name…" /></div>
    <div className="master-filters"><button className={selected==='All'?'active':''} onClick={()=>setSelected('All')}>All categories</button>{categories.map(c=><button key={c.name} className={selected===c.name?'active':''} onClick={()=>setSelected(c.name)}>{c.name}</button>)}</div>
    {error&&<p className="error">{error}</p>}
-   <div className="master-category-grid">{filtered.map(category=><article className="master-category" key={category.name}><div className="master-category-title"><span>{category.icon}</span><div><h3>{category.name}</h3><small>{category.items.length} master definitions</small></div></div><div className="master-item-list">{category.items.filter(i=>i.name.toLowerCase().includes(search.toLowerCase())).map(item=><div className="master-item" key={item.name}><div><strong>{item.name}</strong><small>{item.table?(busy?'Loading count…':`${(counts[item.table]||0).toLocaleString('en-IN')} records · Connected`):item.note}</small></div>{item.module?<button className="secondary tiny-action" onClick={()=>onNavigate(item.module!)}>Open module</button>:<button className="secondary tiny-action" onClick={()=>setFocusMaster({category:category.name,master:item.name})}>Manage records</button>}</div>)}</div></article>)}</div>
+   <div className="master-category-grid">{filtered.map(category=><article className="master-category" key={category.name}><div className="master-category-title"><span>{category.icon}</span><div><h3>{category.name}</h3><small>{category.items.length} master definitions</small></div></div><div className="master-item-list">{category.items.filter(i=>i.name.toLowerCase().includes(search.toLowerCase())).map(item=><div className="master-item" key={item.name}><div><strong>{item.name}</strong><small>{item.table?(busy?'Loading count…':`${(counts[item.table]||0).toLocaleString('en-IN')} records · Connected`):item.note}</small></div><div className="actions"><button className="secondary tiny-action" onClick={()=>onNavigate(item.module||masterModuleForCategory(category.name))}>Open module</button><button className="secondary tiny-action" onClick={()=>setFocusMaster({category:category.name,master:item.name})}>Manage records</button></div></div>)}</div></article>)}</div>
    {!filtered.length&&<p className="empty">No master definitions match your search.</p>}
   </section>
  </div>
