@@ -49,10 +49,18 @@ function ParentPortalView({email}:{email:string}){
   if(!supabase){setErr('Supabase configuration is missing.');setBusy(false);return}
   const {data:{user},error:authError}=await supabase.auth.getUser()
   if(authError||!user){if(ok){setErr('Please sign in again to access your family portal.');setBusy(false)}return}
-  const {data:p,error:pe}=await supabase.from('parents').select('id').eq('user_id',user.id)
-  if(pe){if(ok){setErr(pe.message);setBusy(false)}return}
-  const parentIds=(p||[]).map(x=>x.id)
-  if(!parentIds.length){if(ok){setErr('No parent profile is linked to this login.');setBusy(false)}return}
+  // Resolve the guardian profile by authenticated user id first. Fall back to
+  // Auth email for legacy guardian rows whose user_id has not been backfilled.
+  const {data:byUser,error:userLookupError}=await supabase.from('parents').select('id').eq('user_id',user.id)
+  if(userLookupError){if(ok){setErr(userLookupError.message);setBusy(false)}return}
+  let parentRows=byUser||[]
+  if(!parentRows.length&&user.email){
+   const {data:byEmail,error:emailLookupError}=await supabase.from('parents').select('id').ilike('email',user.email)
+   if(emailLookupError){if(ok){setErr(emailLookupError.message);setBusy(false)}return}
+   parentRows=byEmail||[]
+  }
+  const parentIds=[...new Set(parentRows.map(x=>x.id).filter(Boolean))]
+  if(!parentIds.length){if(ok){setErr('No parent profile is linked to this login. Ask the school administrator to link this email to the student guardian record.');setBusy(false)}return}
   const {data:l,error:le}=await supabase.from('student_guardians').select('student_id').in('parent_id',parentIds)
   if(le){if(ok){setErr(le.message);setBusy(false)}return}
   const ids=[...new Set((l||[]).map(x=>x.student_id).filter(Boolean))]
