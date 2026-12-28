@@ -288,27 +288,23 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
  const deleteExam=async(x:Record<string,any>)=>{if(!window.confirm('Delete '+x.name+'? Exams with recorded marks cannot be deleted.'))return;setBusy(true);setError('');const {count,error}=await client.from('exam_marks').select('id',{count:'exact',head:true}).eq('school_id',schoolId).eq('exam_id',x.id);if(error){setError(error.message);setBusy(false);return}if((count||0)>0){setError('This exam has recorded marks and cannot be deleted.');setBusy(false);return}const result=await client.from('exams').delete().eq('id',x.id).eq('school_id',schoolId);if(result.error)setError(result.error.message);else{setNotice('Exam master deleted.');if(editingExamId===x.id)setEditingExamId('');await load()}setBusy(false)}
 
  const csvCell=(value:any)=>'"'+String(value??'').replace(/"/g,'""')+'"'
- const downloadExamMarksCsv=async()=>{
+ const downloadExamMarksCsv=()=>{
   setExamCsvFallback(null);setError('');setNotice('')
   if(!bulkExamId||!bulkClassId||!bulkSectionId){setError('Please select Exam, Class and Section first.');return}
   const selectedExam=exams.find(x=>x.id===bulkExamId)
   if(!selectedExam){setError('Selected exam was not found. Refresh this page and select the exam again.');return}
   if(Array.isArray(selectedExam.applicable_class_ids)&&selectedExam.applicable_class_ids.length&&!selectedExam.applicable_class_ids.includes(bulkClassId)){setError('Selected exam is not assigned to this class.');return}
-  setBusy(true)
   try{
-   // Fetch fresh, school-scoped data at click time instead of relying on possibly stale module state.
-   const [studentResult,subjectResult]=await Promise.all([
-    client.from('students').select('id,admission_no,student_code,first_name,last_name,class_id,section_id').eq('school_id',schoolId).eq('class_id',bulkClassId).eq('section_id',bulkSectionId).order('first_name'),
-    client.from('subjects').select('id,name,class_id,max_marks').eq('school_id',schoolId).eq('class_id',bulkClassId).order('name')
-   ])
-   if(studentResult.error)throw new Error('Could not load students: '+studentResult.error.message)
-   if(subjectResult.error)throw new Error('Could not load subjects: '+subjectResult.error.message)
-   const classStudents=studentResult.data||[],classSubjects=subjectResult.data||[]
-   if(!classStudents.length)throw new Error('No students found for this class and section. Check student class/section assignments and permissions.')
-   if(!classSubjects.length)throw new Error('No subjects are mapped to this class. Add subjects in Academics first.')
+   // Use the examination data already loaded for this screen. Avoid a second
+   // Supabase request at download time, which could leave the button spinning.
+   const classStudents=students.filter(st=>st.class_id===bulkClassId&&st.section_id===bulkSectionId)
+   const classSubjects=examSubjects.filter(sub=>sub.class_id===bulkClassId)
+   if(!students.length||!examSubjects.length){setError('Exam data is still loading or could not be loaded. Refresh the page and try again.');return}
+   if(!classStudents.length){setError('No students found for this class and section. Check student class/section assignments.');return}
+   if(!classSubjects.length){setError('No subjects are mapped to this class. Add subjects in Academics first.');return}
    const sectionName=examSections.find(x=>x.id===bulkSectionId)?.name||''
    const className=examClasses.find(x=>x.id===bulkClassId)?.name||''
-   if(!sectionName||!className)throw new Error('Class or section details are missing. Refresh and select them again.')
+   if(!sectionName||!className){setError('Class or section details are missing. Refresh and select them again.');return}
    const header=['Student Code','Student Name','Class','Section','Subject Name','Maximum Marks','Obtained Marks']
    const data=[header,...classStudents.flatMap(st=>classSubjects.map(sub=>[
     st.admission_no||st.student_code||'',((st.first_name||'')+' '+(st.last_name||'')).trim(),
@@ -322,7 +318,7 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
    setNotice('CSV generated successfully. Click the Download CSV link below to save the file.')
   }catch(err){
    setError(err instanceof Error?err.message:'Could not generate the exam marks CSV.')
-  }finally{setBusy(false)}
+  }
  }
  const parseCsv=(source:string)=>{
   const records:string[][]=[];let row:string[]=[],value='',quoted=false
