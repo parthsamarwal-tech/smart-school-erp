@@ -14,7 +14,7 @@ export default function AIAssistantWidget({ schoolId, parentMode = false }: { sc
   const [input, setInput] = useState('')
   const [error, setError] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: 'assistant', content: 'Namaste! Main Smart School ERP AI Assistant hoon. Aap Hindi, English ya Hinglish mein pooch sakte hain.' },
+    { role: 'assistant', content: parentMode ? 'Namaste! Main Parent AI hoon. Main aapke linked child ke student details, published results, progress report aur fee details samjha sakta/sakti hoon.' : 'Namaste! Main Smart School ERP AI Assistant hoon. Aap Hindi, English ya Hinglish mein pooch sakte hain.' },
   ])
   const [writeMode, setWriteMode] = useState<WriteAction | ''>('')
   const [preview, setPreview] = useState<Preview | null>(null)
@@ -165,18 +165,22 @@ export default function AIAssistantWidget({ schoolId, parentMode = false }: { sc
           {busy && <div className="ai-message assistant ai-typing">Thinking…</div>}
           <div ref={bottomRef} />
         </div>
-        <div className="ai-assistant-actions">
+        {parentMode ? <div className="ai-assistant-actions">
+          <button type="button" disabled={busy} onClick={() => void sendMessage('Mere child ke latest published results samjhao.')}>Results</button>
+          <button type="button" disabled={busy} onClick={() => void sendMessage('Mere child ki academic progress report samjhao.')}>Progress</button>
+          <button type="button" disabled={busy} onClick={() => void sendMessage('Mere child ki fee details aur outstanding balance batao.')}>Fees</button>
+        </div> : <div className="ai-assistant-actions">
           <button type="button" disabled={busy} onClick={() => void sendMessage('Hamare school mein total students kitne hain?', 'students_summary')}>Students</button>
           <button type="button" disabled={busy} onClick={() => void sendMessage('Aaj ki attendance summary batao.', 'attendance_summary')}>Attendance</button>
           <button type="button" disabled={busy} onClick={() => void sendMessage('Fees collection aur pending balance summary batao.', 'fees_summary')}>Fees</button>
           <button type="button" disabled={busy} onClick={() => void sendMessage('Total employees kitne hain?', 'employees_summary')}>Employees</button>
         </div>
-        <div className="ai-assistant-actions ai-write-actions">
+        {!parentMode && <div className="ai-assistant-actions ai-write-actions">
           <button type="button" disabled={busy || !schoolId} onClick={() => { setWriteMode('create_student'); setPreview(null); setError('') }}>+ Add Student</button>
           <button type="button" disabled={busy || !schoolId || !students.length} onClick={() => { setWriteMode('mark_attendance'); setPreview(null); setError('') }}>✓ Mark Attendance</button>
           <button type="button" disabled={busy || !schoolId || !classes.length} onClick={() => { setWriteMode('create_homework'); setPreview(null); setError('') }}>+ Create Homework</button>
-        </div>
-        {writeMode && <form className="ai-write-form" onSubmit={submitWriteForm}>
+        </div>}
+        {!parentMode && writeMode && <form className="ai-write-form" onSubmit={submitWriteForm}>
           <div className="ai-write-title"><strong>{writeMode === 'create_student' ? 'Add new student' : writeMode === 'mark_attendance' ? 'Mark student attendance' : 'Create class homework'}</strong><button type="button" onClick={() => { setWriteMode(''); setPreview(null) }}>×</button></div>
           {writeMode === 'create_student' && <>
             <label>First name<input required value={firstName} onChange={e => setFirstName(e.target.value)} /></label>
@@ -196,7 +200,7 @@ export default function AIAssistantWidget({ schoolId, parentMode = false }: { sc
           </>}
           <button type="submit" className="ai-write-submit" disabled={busy}>Review before saving</button>
         </form>}
-        {preview && <div className="ai-write-confirm">
+        {!parentMode && preview && <div className="ai-write-confirm">
           <strong>Confirm this ERP change?</strong>
           <p>{preview.write_action === 'create_student' ? `Add student: ${String(preview.data.first_name || '')} ${String(preview.data.last_name || '')}` : preview.write_action === 'mark_attendance' ? `Mark attendance as ${String(preview.data.status)} for selected student today.` : `Create homework: ${String(preview.data.title || '')}`}</p>
           <div><button type="button" className="ai-confirm-cancel" disabled={busy} onClick={() => setPreview(null)}>Cancel</button><button type="button" className="ai-confirm-save" disabled={busy} onClick={() => void requestWrite(preview.write_action, preview.data, true)}>Confirm & Save</button></div>
