@@ -365,11 +365,17 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
    const selectedExam=exams.find(x=>x.id===bulkExamId)
    if(!bulkExamId||!bulkClassId||!bulkSectionId||!selectedExam)throw new Error('Select an exam, class and section before uploading marks.')
    if(Array.isArray(selectedExam.applicable_class_ids)&&selectedExam.applicable_class_ids.length&&!selectedExam.applicable_class_ids.includes(bulkClassId))throw new Error('Selected exam is not assigned to this class.')
+   // Refresh the subject master at import time. The page-level lookup can be stale
+   // when Academics subjects were added in another tab/session after Examinations opened.
+   const {data:latestSubjects,error:latestSubjectsError}=await client.from('subjects').select('id,name,class_id,max_marks,passing_marks').eq('school_id',schoolId)
+   if(latestSubjectsError)throw new Error('Could not refresh subject master: '+latestSubjectsError.message)
+   const subjectMaster=latestSubjects||examSubjects
+   const normalizeSubject=(value:string)=>value.normalize('NFKC').trim().replace(/\\s+/g,' ').toLocaleLowerCase()
    const preview=parsed.map(({values,line})=>{
     if(values.length!==7)return {line,student_code:values[0]||'',student_name:values[1]||'',class_name:values[2]||'',section:values[3]||'',subject:values[4]||'',maximum_marks:values[5]||'',obtained_marks:values[6]||'',valid:false,issue:'Each CSV row must contain exactly seven columns.'}
     const [code,name,classText,section,subjectName,maxText,gotText]=values.map(x=>String(x??'').trim())
     const student=students.find(x=>String(x.admission_no||x.student_code||'').trim().toLowerCase()===code.toLowerCase())
-    const subject=examSubjects.find(x=>x.class_id===bulkClassId&&String(x.name||'').trim().toLowerCase()===subjectName.toLowerCase())
+    const subject=subjectMaster.find(x=>String(x.class_id)===String(bulkClassId)&&normalizeSubject(String(x.name||''))===normalizeSubject(subjectName))
     const selectedClassName=examClasses.find(x=>x.id===bulkClassId)?.name||''
     const max=Number(maxText),got=Number(gotText),configuredMax=Number(subject?.max_marks??100),key=[code,subjectName].map(x=>x.toLowerCase()).join('::')
     const issue=!code?'Student Code is required':!student?'Student Code not found':student.class_id!==bulkClassId||student.section_id!==bulkSectionId?'Student is outside selected class/section':!name?'Student Name is required':name.toLowerCase()!==((student.first_name||'')+' '+(student.last_name||'')).trim().toLowerCase()?'Student Name does not match Student Code':!classText||classText.toLowerCase()!==selectedClassName.trim().toLowerCase()?'Class does not match selected class':!section||section.toLowerCase()!==selectedSection.trim().toLowerCase()?'Section does not match selected section':!subject?'Subject not found in selected class':duplicates.has(key)?'Duplicate student + subject row':!Number.isFinite(max)||max<=0?'Maximum Marks must be greater than zero':max!==configuredMax?'Maximum Marks does not match the subject master':gotText===''?'Obtained Marks is required':!Number.isFinite(got)||got<0||got>max?'Obtained Marks must be between 0 and Maximum Marks':''
