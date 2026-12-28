@@ -158,7 +158,7 @@ export default function AIAssistantWidget({ schoolId, parentMode = false }: { sc
 
   return (
     <div className="ai-assistant-root">
-      {open && <section className="ai-assistant-panel" aria-label="Smart School AI Assistant">
+      {open && <section className="ai-assistant-panel" aria-label="Smart School AI Assistant" onClick={event => event.stopPropagation()}>
         <header className="ai-assistant-head"><div className="ai-assistant-avatar">✦</div><div><strong>Smart School AI</strong><small>Hindi · English · Hinglish</small></div><button type="button" aria-label="Close assistant" onClick={() => setOpen(false)}>×</button></header>
         <div className="ai-assistant-messages">
           {messages.map((message, index) => <div key={index} className={`ai-message ${message.role}`}><span>{message.content}</span>{message.role === 'assistant' && <button type="button" className="ai-speak" title="Read aloud" onClick={() => speak(message.content)}>🔊</button>}</div>)}
@@ -166,9 +166,9 @@ export default function AIAssistantWidget({ schoolId, parentMode = false }: { sc
           <div ref={bottomRef} />
         </div>
         {parentMode ? <div className="ai-assistant-actions">
-          <button type="button" disabled={busy} onClick={() => void sendMessage('Mere child ke latest published results samjhao.')}>Results</button>
-          <button type="button" disabled={busy} onClick={() => void sendMessage('Mere child ki academic progress report samjhao.')}>Progress</button>
-          <button type="button" disabled={busy} onClick={() => void sendMessage('Mere child ki fee details aur outstanding balance batao.')}>Fees</button>
+          <button type="button" disabled={busy} onClick={event => { event.preventDefault(); event.stopPropagation(); void sendMessage('Mere child ke latest published results samjhao.') }}>Results</button>
+          <button type="button" disabled={busy} onClick={event => { event.preventDefault(); event.stopPropagation(); void sendMessage('Mere child ki academic progress report samjhao.') }}>Progress</button>
+          <button type="button" disabled={busy} onClick={event => { event.preventDefault(); event.stopPropagation(); void sendMessage('Mere child ki fee details aur outstanding balance batao.') }}>Fees</button>
         </div> : <div className="ai-assistant-actions">
           <button type="button" disabled={busy} onClick={() => void sendMessage('Hamare school mein total students kitne hain?', 'students_summary')}>Students</button>
           <button type="button" disabled={busy} onClick={() => void sendMessage('Aaj ki attendance summary batao.', 'attendance_summary')}>Attendance</button>
