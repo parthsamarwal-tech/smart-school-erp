@@ -77,3 +77,12 @@ A module is not considered complete until CRUD, validation, permissions, persist
 
 ## Product direction
 Continue extending the active repository, production project, database and existing records. Preserve the multi-school SaaS architecture and do not replace the active system with a separate fresh project without explicit approval.
+
+## 2026-12-28 Ultimate ERP specification audit
+- Added `docs/ERP_AUDIT_REPORT.md` at commit `e7b322f02aa8ee8b9a31b93c6ea863d99531fbe0`.
+- Confirmed active repository is `parthsamarwal-tech/smart-school-erp`; the alternate owner/repository named in the uploaded prompt returned 404.
+- Live schema audit: 64/64 public tables have RLS enabled; 113 policies cover 62 tables; 41 public functions; one private `student-documents` bucket (10 MiB; PDF/JPEG/PNG/WebP).
+- Security advisor: leaked-password protection remains disabled; four SECURITY DEFINER RPCs are flagged for contract review, two token-based public lookup RPCs and two authenticated workflow RPCs. No permissions were changed.
+- Performance advisor: one RLS initplan warning, one duplicate index warning, 75 unused-index notices. No indexes or policies were changed.
+- Phase 1 repository/schema/navigation/deployment baseline is documented. Detailed route/form acceptance and browser testing remain open.
+- No production DB migration, record mutation or new deployment was made as part of the audit documentation commit.
