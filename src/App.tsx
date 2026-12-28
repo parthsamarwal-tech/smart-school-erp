@@ -146,11 +146,10 @@ export default function App() {
    supabase.from('students').select('id,admission_no,first_name,last_name,status,class_id,section_id,created_at').eq('school_id',schoolId).is('deleted_at',null).order('created_at',{ascending:false}),
    supabase.from('fee_structures').select('id,name,class_id,currency,fee_structure_items(id,fee_head,amount,frequency)').eq('school_id',schoolId).order('created_at',{ascending:false}),
    supabase.from('classes').select('id,name').eq('school_id',schoolId).order('sort_order'),
-   supabase.from('sections').select('id,name,class_id,classes!inner(school_id)').eq('classes.school_id',schoolId).order('name'),
    supabase.from('fee_invoices').select('total,paid').eq('school_id',schoolId),
    supabase.from('attendance').select('id,attendance_date,status').eq('school_id',schoolId).gte('attendance_date',new Date(Date.now()-6*86400000).toISOString().slice(0,10)).lte('attendance_date',new Date().toISOString().slice(0,10)).order('attendance_date'),
    supabase.from('employees').select('id').eq('school_id',schoolId).eq('status','active')
-  ]).then(([s,f,c,sec,inv,a,emp])=>{if(!alive)return;const issue=s.error||f.error||c.error||sec.error||inv.error||a.error||emp.error;if(issue)setError(issue.message);setStudents((s.data||[]) as Student[]);setFees((f.data||[]) as Fee[]);setClasses(c.data||[]);setSections(sec.data||[]);setAttendanceRecords(a.data||[]);setDashboard({students:s.count??s.data?.length??0,fees:(inv.data||[]).reduce((n:any,x:any)=>n+Number(x.paid||0),0),attendance:a.data?.length||0,staff:emp.data?.length||0});setLoading(false)})
+  ]).then(async([s,f,c,inv,a,emp])=>{if(!alive)return;const classRows=c.data||[];const classIds=classRows.map((row:any)=>row.id).filter(Boolean);const sectionResult=classIds.length?await supabase.from('sections').select('id,name,class_id').in('class_id',classIds).order('name'):({data:[],error:null} as any);if(!alive)return;const issue=s.error||f.error||c.error||sectionResult.error||inv.error||a.error||emp.error;if(issue)setError(issue.message);setStudents((s.data||[]) as Student[]);setFees((f.data||[]) as Fee[]);setClasses(classRows);setSections(sectionResult.data||[]);setAttendanceRecords(a.data||[]);setDashboard({students:s.count??s.data?.length??0,fees:(inv.data||[]).reduce((n:any,x:any)=>n+Number(x.paid||0),0),attendance:a.data?.length||0,staff:emp.data?.length||0});setLoading(false)})
   return()=>{alive=false}
  },[session,schoolId,role])
  const current=useMemo(()=>modules.find(m=>m[0]===active),[active])
