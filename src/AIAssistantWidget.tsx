@@ -166,7 +166,6 @@ export default function AIAssistantWidget({ schoolId, parentMode = false }: { sc
         <div className="ai-assistant-messages" ref={messagesContainerRef}>
           {messages.map((message, index) => <div key={index} className={`ai-message ${message.role}`}><span>{message.content}</span>{message.role === 'assistant' && <button type="button" className="ai-speak" title="Read aloud" onClick={() => speak(message.content)}>🔊</button>}</div>)}
           {busy && <div className="ai-message assistant ai-typing">Thinking…</div>}
-          <div ref={bottomRef} />
         </div>
         {parentMode ? <div className="ai-assistant-actions">
           <button type="button" disabled={busy} onClick={event => { event.preventDefault(); event.stopPropagation(); void sendMessage('Mere child ke latest published results samjhao.') }}>Results</button>
