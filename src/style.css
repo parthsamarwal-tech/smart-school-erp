@@ -756,3 +756,57 @@ a{color:#087e78}
  .nav{white-space:normal!important;min-height:42px}
  .app:not(.app-sidebar-collapsed) .content{margin-left:190px}
 }
+
+
+/* Examination module — modern assessment workspace refresh */
+.examinations-v2{gap:22px;padding-bottom:10px}
+.examinations-v2 .examinations-hero{position:relative;isolation:isolate;overflow:hidden;min-height:190px;padding:32px 36px;border:1px solid #d9e8f5;background:radial-gradient(circle at 82% 18%,#ffffff30 0 2px,transparent 3px),radial-gradient(circle at 88% 78%,#69d6cb35 0 90px,transparent 92px),linear-gradient(118deg,#102b52 0%,#164d75 48%,#087f83 100%);box-shadow:0 18px 38px #123e6026}
+.examinations-v2 .examinations-hero:after{content:"";position:absolute;z-index:-1;width:250px;height:250px;right:90px;top:-150px;border:1px solid #ffffff22;border-radius:50%;box-shadow:0 0 0 24px #ffffff09,0 0 0 52px #ffffff08}
+.examinations-v2 .examinations-kicker{display:inline-flex;padding:7px 11px;border:1px solid #ffffff35;border-radius:999px;background:#ffffff12;color:#b9f1e8;font-size:10px;letter-spacing:1.8px}
+.examinations-v2 .examinations-hero h2{font-size:clamp(25px,3vw,34px);letter-spacing:-1.15px;margin:13px 0 8px}
+.examinations-v2 .examinations-hero p{max-width:700px;font-size:13px;color:#e0f1f7}
+.examinations-v2 .examinations-hero-icon{width:78px;height:78px;border-radius:24px;background:linear-gradient(145deg,#ffffff2b,#ffffff0b);border:1px solid #ffffff55;box-shadow:inset 0 1px #ffffff45,0 12px 25px #092d4c40;font-size:34px;transform:rotate(3deg)}
+.examinations-v2 .examinations-stats{gap:15px}
+.examinations-v2 .examinations-stats article{position:relative;overflow:hidden;min-height:91px;padding:18px;border:1px solid #e4edf6;border-radius:17px;background:linear-gradient(145deg,#fff,#f8fbff);box-shadow:0 8px 22px #183d5c0b;transition:transform .18s ease,box-shadow .18s ease}
+.examinations-v2 .examinations-stats article:hover{transform:translateY(-2px);box-shadow:0 13px 27px #183d5c14}
+.examinations-v2 .examinations-stats article>span{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#e0f5f4,#e8f0ff);color:#087e83;font-size:20px}
+.examinations-v2 .examinations-stats small{font-size:11px;color:#70849a}
+.examinations-v2 .examinations-stats strong{font-size:26px;color:#163553}
+.examinations-v2 .examinations-card{padding:24px 25px;border:1px solid #e3ebf4;border-radius:19px;background:linear-gradient(180deg,#fff 0%,#fcfdff 100%);box-shadow:0 9px 26px #163d5c0b}
+.examinations-v2 .examinations-card-heading{gap:14px;margin-bottom:21px;padding-bottom:17px;border-bottom:1px solid #eaf0f6}
+.examinations-v2 .examinations-step{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#dff5f1,#e9f0ff);color:#087f80;font-size:12px;box-shadow:inset 0 0 0 1px #cde9e6}
+.examinations-v2 .examinations-card-heading h4{font-size:16px;letter-spacing:-.25px;color:#163653}
+.examinations-v2 .examinations-card-heading p{font-size:12px;line-height:1.55;color:#7c8da1}
+.examinations-v2 .examinations-form-grid{gap:17px 22px}
+.examinations-v2 .examinations-form-grid label{gap:8px;color:#526981;font-size:11px;letter-spacing:.1px}
+.examinations-v2 .examinations-form-grid input,.examinations-v2 .examinations-form-grid select{min-height:46px;padding:11px 13px;border:1px solid #d9e4ef;border-radius:11px;background:#f9fbfe;color:#193954;font-size:13px;transition:border-color .15s,box-shadow .15s,background .15s}
+.examinations-v2 .examinations-form-grid input:hover,.examinations-v2 .examinations-form-grid select:hover{border-color:#b7cadb;background:#fff}
+.examinations-v2 .examinations-form-grid input:focus,.examinations-v2 .examinations-form-grid select:focus{border-color:#139a94;box-shadow:0 0 0 4px #139a9418;background:#fff}
+.examinations-v2 .examinations-form-grid button.primary,.examinations-v2 .report-card-filters button.primary{min-height:45px;padding:0 21px;border:0;border-radius:11px;background:linear-gradient(110deg,#087f80,#167ca6);box-shadow:0 8px 17px #0d858522;font-weight:750}
+.examinations-v2 .exam-class-picker{grid-column:1/-1;padding:17px;border:1px solid #e2ebf4;border-radius:14px;background:linear-gradient(145deg,#f8fbff,#f5fafb)}
+.examinations-v2 .exam-class-picker>strong{display:block;margin-bottom:12px;color:#294963;font-size:12px}
+.examinations-v2 .exam-class-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:9px}
+.examinations-v2 .exam-class-options label{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid #e2eaf2;border-radius:10px;background:#fff;color:#4b637b;font-size:11px;font-weight:650}
+.examinations-v2 .exam-class-options input{width:15px;min-height:15px;accent-color:#0d918d}
+.examinations-v2 .exam-form-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+.examinations-v2 .examinations-card .secondary{border:1px solid #dce6f0;border-radius:10px;background:#fff;color:#416079}
+.examinations-v2 .examinations-table-wrap{border:1px solid #e5edf5;border-radius:14px;background:#fff}
+.examinations-v2 .examinations-table-wrap table{min-width:760px}
+.examinations-v2 .examinations-table-wrap th{padding:14px 15px;background:#f3f7fb;color:#60768d;font-size:10px;letter-spacing:.8px}
+.examinations-v2 .examinations-table-wrap td{padding:14px 15px;border-top:1px solid #edf2f7;color:#405a73;font-size:12px}
+.examinations-v2 .examinations-table-wrap tbody tr:hover{background:#f8fbfe}
+.examinations-v2 .examinations-table-wrap td strong{color:#193b59}
+.examinations-v2 .examinations-table-wrap select{min-height:34px;border:1px solid #dce6ef;border-radius:9px;background:#f9fbfe}
+.examinations-v2 .examinations-count{border:1px solid #e2eaf3;background:#f4f8fc;color:#47647e}
+.examinations-v2 .report-card-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:14px;align-items:end;padding:17px;border:1px solid #e4edf5;border-radius:14px;background:#f8fbfe}
+.examinations-v2 .report-card-filters label{display:grid;gap:7px;color:#536b82;font-size:11px;font-weight:700}
+.examinations-v2 .report-card-filters select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #dce5ef;border-radius:10px;background:#fff;color:#1d3852}
+.examinations-v2 .school-report-card{margin-top:20px;padding:25px;border:1px solid #dce7f1;border-radius:16px;background:#fff;box-shadow:0 10px 25px #183d5c0a}
+.examinations-v2 .report-school-header{padding-bottom:18px;border-bottom:2px solid #e8eff6}
+.examinations-v2 .report-student-profile{margin:18px 0;padding:17px;border-radius:13px;background:linear-gradient(110deg,#f0f7fc,#f1faf8)}
+.examinations-v2 .report-result-summary>strong{color:#087f80}
+.examinations-v2 .report-marks-table{margin-top:15px}
+.examinations-v2 .report-footer-summary{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:18px;padding:15px;border-radius:12px;background:#f5f8fb;color:#49627a;font-size:12px}
+.examinations-v2 .report-signatures{margin-top:45px}
+.examinations-v2 .examinations-empty{padding:28px}
+@media(max-width:760px){.examinations-v2{gap:15px}.examinations-v2 .examinations-hero{min-height:0;padding:23px 20px}.examinations-v2 .examinations-hero-icon{width:52px;height:52px;border-radius:16px;font-size:23px}.examinations-v2 .examinations-card{padding:17px}.examinations-v2 .report-card-filters{grid-template-columns:1fr}.examinations-v2 .report-card-filters button.primary{width:100%}.examinations-v2 .school-report-card{padding:15px}}
