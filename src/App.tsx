@@ -204,15 +204,27 @@ export default function App() {
   setBulkAttendanceRows([]);
  }
  const downloadAttendanceTemplate=()=>{
+  setError('');setNotice('');
   if(!attendanceClass||!attendanceSection){setError('Select class and section before downloading the student attendance CSV.');return}
-  const quote=(value:any)=>'"'+String(value??'').replace(/"/g,'""')+'"';
   const selected=students.filter(st=>st.class_id===attendanceClass&&st.section_id===attendanceSection);
-  if(!selected.length){setError('No students found in the selected class and section.');return}
-  const sectionName=sections.find(sec=>sec.id===attendanceSection)?.name||'';
-  const rows=[['Student Code','Student Name','Section','Status'],...selected.map(st=>[st.admission_no||'',((st.first_name||'')+' '+(st.last_name||'')).trim(),sectionName,''])];
-  const csv='\\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\\r\\n')+'\\r\\n';
-  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='student-attendance-'+(classes.find(cl=>cl.id===attendanceClass)?.name||'class').replace(/[^a-z0-9]+/gi,'-')+'-'+sectionName.replace(/[^a-z0-9]+/gi,'-')+'-'+attendanceDate+'.csv';document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
-  setError('');setNotice(selected.length+' students exported for the selected class and section. Fill the Status column and upload the CSV.');
+  if(!selected.length){setError('No students found in the selected class and section. Check that students are assigned to this section.');return}
+  try{
+   const quote=(value:any)=>'"'+String(value??'').replace(/"/g,'""')+'"';
+   const sectionName=sections.find(sec=>sec.id===attendanceSection)?.name||'';
+   const rows=[['Student Code','Student Name','Section','Status'],...selected.map(st=>[st.admission_no||'',((st.first_name||'')+' '+(st.last_name||'')).trim(),sectionName,''])];
+   const csv='\\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\\r\\n')+'\\r\\n';
+   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');
+   a.href=url;
+   a.download='student-attendance-'+(classes.find(cl=>cl.id===attendanceClass)?.name||'class').replace(/[^a-z0-9]+/gi,'-')+'-'+sectionName.replace(/[^a-z0-9]+/gi,'-')+'-'+attendanceDate+'.csv';
+   a.style.display='none';
+   document.body.appendChild(a);
+   a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
+   a.remove();
+   window.setTimeout(()=>URL.revokeObjectURL(url),10000);
+   setNotice(selected.length+' students exported. Check your browser downloads; fill the Status column and upload the CSV.');
+  }catch(err){setError(err instanceof Error?'CSV download failed: '+err.message:'CSV download failed. Please allow downloads for this site and try again.')}
  }
  const connectBiometric=()=>{
   if(!bioProvider||!bioDeviceName.trim()){setError('Select a device provider and enter the device name first.');return}
