@@ -169,29 +169,33 @@ export default function App() {
  const saveAttendance=async()=>{if(!supabase||!schoolId)return;setBusy(true);setError('');const rows=students.map(st=>({school_id:schoolId,student_id:st.id,attendance_date:attendanceDate,status:attendance[st.id]||'present'}));const {error}=await supabase.from('attendance').upsert(rows,{onConflict:'student_id,attendance_date'});if(error)setError(error.message);else{setNotice('Attendance saved for '+rows.length+' students.');setBulkAttendanceRows([]);const {data}=await supabase.from('attendance').select('student_id,status').eq('school_id',schoolId).eq('attendance_date',attendanceDate);if(data)setAttendance(Object.fromEntries(data.map((r:any)=>[r.student_id,r.status])))}setBusy(false)}
  const importAttendanceCsv=async(file:File)=>{
   setError('');setNotice('');setBulkFileName(file.name);
-  const raw=await file.text();const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/).filter(line=>line.trim());
-  if(lines.length<2){setBulkAttendanceRows([]);setError('CSV must include a header and at least one student row.');return}
-  const headers=parseAttendanceCsvLine(lines[0]).map(x=>x.toLowerCase().trim().replace(/[\s-]+/g,'_'));
-  const codeIndex=headers.findIndex(x=>['student_code','admission_no','admission_number'].includes(x));
-  const nameIndex=headers.indexOf('student_name');const classIndex=headers.indexOf('class');const sectionIndex=headers.indexOf('section');const statusIndex=headers.indexOf('status');
-  if([codeIndex,nameIndex,classIndex,sectionIndex,statusIndex].some(x=>x<0)){setBulkAttendanceRows([]);setError('Required CSV columns: student_code,student_name,class,section,status. Download the latest template.');return}
-  const seen=new Set<string>();
-  const parsed=lines.slice(1).map((line,i)=>{
-   const cells=parseAttendanceCsvLine(line);const student_code=(cells[codeIndex]||'').trim();const student_name=(cells[nameIndex]||'').trim();const className=(cells[classIndex]||'').trim();const sectionName=(cells[sectionIndex]||'').trim();
-   const rawStatus=(cells[statusIndex]||'').trim().toLowerCase();
-   const status=({p:'present',present:'present',a:'absent',absent:'absent',l:'late',late:'late',leave:'leave'} as Record<string,string>)[rawStatus]||'';
-   const student=students.find(st=>String(st.admission_no).toLowerCase()===student_code.toLowerCase());
-   const actualName=student?(student.first_name+' '+(student.last_name||'')).trim():'';
-   const actualClass=student?classes.find(cl=>cl.id===student.class_id)?.name||'':'';
-   const actualSection=student?sections.find(sec=>sec.id===student.section_id)?.name||'':'';
-   const key=student_code.toLowerCase();const duplicate=!!key&&seen.has(key);if(key)seen.add(key);
-   const mismatch=!!student&&((student_name&&student_name.toLowerCase()!==actualName.toLowerCase())||(className&&className.toLowerCase()!==actualClass.toLowerCase())||(sectionName&&sectionName.toLowerCase()!==actualSection.toLowerCase()));
-   const issue=duplicate?'Duplicate student code':!student?'Student code not found':mismatch?'Student name, class or section does not match register':!status?'Invalid status (use Present, Absent, Late or Leave)':'';
-   return{line:i+2,student_code,admission_no:student_code,student_name:student_name||actualName,class_name:className,section_name:sectionName,status,student_id:student?.id,valid:!issue,issue}
-  });
-  setBulkAttendanceRows(parsed);const invalid=parsed.filter(x=>!x.valid).length;
-  if(invalid)setError(invalid+' row(s) need correction. Valid rows can still be applied.');
-  else setNotice(parsed.length+' attendance rows validated. Review and apply them to the register.');
+  if(!attendanceClass||!attendanceSection){setBulkAttendanceRows([]);setError('Select class and section before uploading the attendance CSV.');return}
+  try{
+   const raw=(await file.text()).replace(/^\\uFEFF/,'');
+   const lines=raw.split(/\\r?\\n/).filter(line=>line.trim());
+   if(lines.length<2)throw new Error('CSV must include a header and at least one student row.');
+   const headers=parseAttendanceCsvLine(lines[0]).map(x=>x.toLowerCase().trim().replace(/[\\s-]+/g,'_'));
+   const expected=['student_code','student_name','section','status'];
+   if(headers.length!==4||expected.some((x,i)=>headers[i]!==x))throw new Error('CSV columns must be exactly: Student Code, Student Name, Section, Status. Download a fresh template.');
+   const selected=students.filter(st=>st.class_id===attendanceClass&&st.section_id===attendanceSection);
+   const seen=new Set<string>();
+   const parsed=lines.slice(1).map((line,i)=>{
+    const cells=parseAttendanceCsvLine(line);
+    const student_code=(cells[0]||'').trim(),student_name=(cells[1]||'').trim(),sectionName=(cells[2]||'').trim();
+    const rawStatus=(cells[3]||'').trim().toLowerCase();
+    const status=({p:'present',present:'present',a:'absent',absent:'absent',l:'late',late:'late',leave:'leave'} as Record<string,string>)[rawStatus]||'';
+    const student=selected.find(st=>String(st.admission_no||st.student_code||'').trim().toLowerCase()===student_code.toLowerCase());
+    const actualName=student?(student.first_name+' '+(student.last_name||'')).trim():'';
+    const actualSection=student?sections.find(sec=>sec.id===student.section_id)?.name||'':'';
+    const key=student_code.toLowerCase(),duplicate=!!key&&seen.has(key);if(key)seen.add(key);
+    const mismatch=!!student&&((student_name&&student_name.toLowerCase()!==actualName.toLowerCase())||(sectionName&&sectionName.toLowerCase()!==actualSection.toLowerCase()));
+    const issue=cells.length!==4?'Each CSV row must contain exactly four columns.':duplicate?'Duplicate student code':!student?'Student code not found in the selected class and section':mismatch?'Student name or section does not match register':!status?'Invalid status (use Present, Absent, Late or Leave)':'';
+    return{line:i+2,student_code,admission_no:student_code,student_name:student_name||actualName,class_name:classes.find(cl=>cl.id===attendanceClass)?.name||'',section_name:sectionName,status,student_id:student?.id,valid:!issue,issue}
+   });
+   setBulkAttendanceRows(parsed);const invalid=parsed.filter(x=>!x.valid).length;
+   if(invalid)setError(invalid+' row(s) need correction. Valid rows can still be applied.');
+   else setNotice(parsed.length+' attendance rows validated. Review and apply them to the register.');
+  }catch(err){setBulkAttendanceRows([]);setError(err instanceof Error?err.message:'Could not read attendance CSV.')}
  }
  const applyBulkAttendance=()=>{
   const valid=bulkAttendanceRows.filter(x=>x.valid);
@@ -205,8 +209,11 @@ export default function App() {
   const quote=(value:any)=>'"'+String(value??'').replace(/"/g,'""')+'"';
   const selected=students.filter(st=>st.class_id===attendanceClass&&st.section_id===attendanceSection);
   if(!selected.length){setError('No students found in the selected class and section.');return}
-  const csv='\\uFEFF'+['student_code,student_name,class,section,attendance_date,status,student_id',...selected.map(st=>[quote(st.admission_no),quote(st.first_name+' '+(st.last_name||'')),quote(classes.find(cl=>cl.id===st.class_id)?.name||''),quote(sections.find(sec=>sec.id===st.section_id)?.name||''),quote(attendanceDate),'',quote(st.id)].join(','))].join('\\r\\n');
-  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='student-attendance-'+attendanceDate+'.csv';a.click();URL.revokeObjectURL(url);setNotice(selected.length+' students exported for '+attendanceDate+'.');
+  const sectionName=sections.find(sec=>sec.id===attendanceSection)?.name||'';
+  const rows=[['Student Code','Student Name','Section','Status'],...selected.map(st=>[st.admission_no||st.student_code||'',((st.first_name||'')+' '+(st.last_name||'')).trim(),sectionName,''])];
+  const csv='\\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\\r\\n')+'\\r\\n';
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='student-attendance-'+(classes.find(cl=>cl.id===attendanceClass)?.name||'class').replace(/[^a-z0-9]+/gi,'-')+'-'+sectionName.replace(/[^a-z0-9]+/gi,'-')+'-'+attendanceDate+'.csv';document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setError('');setNotice(selected.length+' students exported for the selected class and section. Fill the Status column and upload the CSV.');
  }
  const connectBiometric=()=>{
   if(!bioProvider||!bioDeviceName.trim()){setError('Select a device provider and enter the device name first.');return}
