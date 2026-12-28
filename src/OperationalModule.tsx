@@ -309,7 +309,7 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
     ((st.first_name||'')+' '+(st.last_name||'')).trim(),
     className,sectionName,sub.name,sub.max_marks??100,''
    ]))]
-   const csv='\\uFEFF'+data.map(row=>row.map(csvCell).join(',')).join('\\r\\n')+'\\r\\n'
+   const csv='\uFEFF'+data.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n'
    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'})
    const url=URL.createObjectURL(blob)
    const a=document.createElement('a')
