@@ -10,7 +10,7 @@ export default function AIAssistantWidget({ schoolId, parentMode = false }: { sc
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [listening, setListening] = useState(false)
-  const [speaking, setSpeaking] = useState(true)
+  const [speaking, setSpeaking] = useState(false)
   const [input, setInput] = useState('')
   const [error, setError] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -31,12 +31,12 @@ export default function AIAssistantWidget({ schoolId, parentMode = false }: { sc
   const [classes, setClasses] = useState<any[]>([])
   const [sections, setSections] = useState<any[]>([])
   const [students, setStudents] = useState<any[]>([])
-  const bottomRef = useRef<HTMLDivElement>(null)
+  const messagesContainerRef = useRef<HTMLDivElement>(null)
   const recognitionRef = useRef<any>(null)
 
   const selectedSections = useMemo(() => sections.filter(section => section.class_id === studentClass), [sections, studentClass])
 
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages, open, preview, writeMode])
+  useEffect(() => {\n    const container = messagesContainerRef.current\n    if (container) container.scrollTop = container.scrollHeight\n  }, [messages, open, preview, writeMode])
   useEffect(() => () => { recognitionRef.current?.stop?.(); window.speechSynthesis?.cancel() }, [])
 
   useEffect(() => {
@@ -160,7 +160,7 @@ export default function AIAssistantWidget({ schoolId, parentMode = false }: { sc
     <div className="ai-assistant-root">
       {open && <section className="ai-assistant-panel" aria-label="Smart School AI Assistant" onClick={event => event.stopPropagation()}>
         <header className="ai-assistant-head"><div className="ai-assistant-avatar">✦</div><div><strong>Smart School AI</strong><small>Hindi · English · Hinglish</small></div><button type="button" aria-label="Close assistant" onClick={() => setOpen(false)}>×</button></header>
-        <div className="ai-assistant-messages">
+        <div className="ai-assistant-messages" ref={messagesContainerRef}>
           {messages.map((message, index) => <div key={index} className={`ai-message ${message.role}`}><span>{message.content}</span>{message.role === 'assistant' && <button type="button" className="ai-speak" title="Read aloud" onClick={() => speak(message.content)}>🔊</button>}</div>)}
           {busy && <div className="ai-message assistant ai-typing">Thinking…</div>}
           <div ref={bottomRef} />
