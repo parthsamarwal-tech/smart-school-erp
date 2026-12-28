@@ -220,9 +220,10 @@ export default function App() {
    a.download='student-attendance-'+(classes.find(cl=>cl.id===attendanceClass)?.name||'class').replace(/[^a-z0-9]+/gi,'-')+'-'+sectionName.replace(/[^a-z0-9]+/gi,'-')+'-'+attendanceDate+'.csv';
    a.style.display='none';
    document.body.appendChild(a);
-   a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
+   a.click();
+   // Keep the object URL alive long enough for Chrome/Edge to start the download.
+   window.setTimeout(()=>{URL.revokeObjectURL(url);},60000);
    a.remove();
-   window.setTimeout(()=>URL.revokeObjectURL(url),10000);
    setNotice(selected.length+' students exported. Check your browser downloads; fill the Status column and upload the CSV.');
   }catch(err){setError(err instanceof Error?'CSV download failed: '+err.message:'CSV download failed. Please allow downloads for this site and try again.')}
  }
