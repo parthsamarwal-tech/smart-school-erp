@@ -184,7 +184,7 @@ export default function App() {
     const student_code=(cells[0]||'').trim(),student_name=(cells[1]||'').trim(),sectionName=(cells[2]||'').trim();
     const rawStatus=(cells[3]||'').trim().toLowerCase();
     const status=({p:'present',present:'present',a:'absent',absent:'absent',l:'late',late:'late',leave:'leave'} as Record<string,string>)[rawStatus]||'';
-    const student=selected.find(st=>String(st.admission_no||st.student_code||'').trim().toLowerCase()===student_code.toLowerCase());
+    const student=selected.find(st=>String(st.admission_no||'').trim().toLowerCase()===student_code.toLowerCase());
     const actualName=student?(student.first_name+' '+(student.last_name||'')).trim():'';
     const actualSection=student?sections.find(sec=>sec.id===student.section_id)?.name||'':'';
     const key=student_code.toLowerCase(),duplicate=!!key&&seen.has(key);if(key)seen.add(key);
@@ -210,7 +210,7 @@ export default function App() {
   const selected=students.filter(st=>st.class_id===attendanceClass&&st.section_id===attendanceSection);
   if(!selected.length){setError('No students found in the selected class and section.');return}
   const sectionName=sections.find(sec=>sec.id===attendanceSection)?.name||'';
-  const rows=[['Student Code','Student Name','Section','Status'],...selected.map(st=>[st.admission_no||st.student_code||'',((st.first_name||'')+' '+(st.last_name||'')).trim(),sectionName,''])];
+  const rows=[['Student Code','Student Name','Section','Status'],...selected.map(st=>[st.admission_no||'',((st.first_name||'')+' '+(st.last_name||'')).trim(),sectionName,''])];
   const csv='\\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\\r\\n')+'\\r\\n';
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='student-attendance-'+(classes.find(cl=>cl.id===attendanceClass)?.name||'class').replace(/[^a-z0-9]+/gi,'-')+'-'+sectionName.replace(/[^a-z0-9]+/gi,'-')+'-'+attendanceDate+'.csv';document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   setError('');setNotice(selected.length+' students exported for the selected class and section. Fill the Status column and upload the CSV.');
