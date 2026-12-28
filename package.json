@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/verify-erp-foundation.mjs && tsc -b && vite build",
+    "build": "node scripts/verify-erp-foundation.mjs && node scripts/verify-erp-workflows.mjs && tsc -b && vite build",
     "preview": "vite preview",
-    "check:erp": "node scripts/verify-erp-foundation.mjs"
+    "check:erp": "node scripts/verify-erp-foundation.mjs",
+    "check:workflows": "node scripts/verify-erp-workflows.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
