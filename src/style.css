@@ -736,3 +736,23 @@ a{color:#087e78}
 .payroll-component-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.payroll-component-list>div{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e5edf4;border-radius:10px;background:#fff}.payroll-component-list span{flex:1;color:#28465f;font-size:12px;font-weight:700}.payroll-component-list small{display:block;margin-top:3px;color:#8193a4;font-size:10px;text-transform:capitalize}.payroll-component-list strong{color:#176b52;font-size:12px}.payroll-component-list button{border:0;background:#fff1f1;color:#b94b4b;border-radius:7px;padding:6px 8px;font-size:10px;font-weight:700;cursor:pointer}.payroll-component-empty{color:#8292a2;font-size:11px}
 @media(max-width:760px){.payroll-component-form{grid-template-columns:1fr 1fr}.payroll-component-form label:first-child{grid-column:1/-1}.payroll-component-form button{grid-column:1/-1;min-height:40px}}
 @media(max-width:440px){.payroll-component-form{grid-template-columns:1fr}.payroll-component-form label:first-child,.payroll-component-form button{grid-column:auto}}
+
+
+/* Independent module navigation accessibility and premium sidebar finish */
+.sidebar{background:linear-gradient(180deg,#102a43 0%,#142f4b 58%,#10283e 100%);border-right:1px solid #28445e}
+.sidebar nav{padding:2px 3px 12px;scrollbar-width:thin;scrollbar-color:#45627a transparent}
+.nav{min-height:40px;border:1px solid transparent;letter-spacing:.05px;transition:background .16s,border-color .16s,color .16s,transform .16s}
+.nav span{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:7px;background:#ffffff0d;color:#b8d4e7;font-size:14px}
+.nav:hover{background:#ffffff12;color:#fff;border-color:#ffffff18;transform:translateX(2px)}
+.nav:hover span{background:#ffffff1b;color:#fff}
+.nav.active{background:linear-gradient(100deg,#dff7f2,#c9eee9);border-color:#a8ded6;color:#075b59;box-shadow:0 3px 10px #001a3024}
+.nav.active span{background:#087e7818;color:#08766f}
+.nav:focus-visible{outline:3px solid #70d8cb;outline-offset:2px}
+.sidebar-collapsed .nav{justify-content:center;padding-inline:8px}
+.sidebar-collapsed .nav span{width:28px;height:28px}
+@media(max-width:650px){
+ .sidebar{position:fixed!important;inset:0 auto 0 0!important;height:100dvh!important;overflow:auto!important}
+ .sidebar nav{display:grid!important;overflow:auto!important}
+ .nav{white-space:normal!important;min-height:42px}
+ .app:not(.app-sidebar-collapsed) .content{margin-left:190px}
+}
