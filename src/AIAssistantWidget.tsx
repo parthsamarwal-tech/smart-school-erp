@@ -174,7 +174,7 @@ export default function AIAssistantWidget({ schoolId, parentMode = false }: { sc
           <button type="button" disabled={busy} onClick={() => void sendMessage('Aaj ki attendance summary batao.', 'attendance_summary')}>Attendance</button>
           <button type="button" disabled={busy} onClick={() => void sendMessage('Fees collection aur pending balance summary batao.', 'fees_summary')}>Fees</button>
           <button type="button" disabled={busy} onClick={() => void sendMessage('Total employees kitne hain?', 'employees_summary')}>Employees</button>
-        </div>
+        </div>}
         {!parentMode && <div className="ai-assistant-actions ai-write-actions">
           <button type="button" disabled={busy || !schoolId} onClick={() => { setWriteMode('create_student'); setPreview(null); setError('') }}>+ Add Student</button>
           <button type="button" disabled={busy || !schoolId || !students.length} onClick={() => { setWriteMode('mark_attendance'); setPreview(null); setError('') }}>✓ Mark Attendance</button>
