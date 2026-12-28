@@ -212,7 +212,7 @@ export default function App() {
    const quote=(value:any)=>'"'+String(value??'').replace(/"/g,'""')+'"';
    const sectionName=sections.find(sec=>sec.id===attendanceSection)?.name||'';
    const rows=[['Student Code','Student Name','Section','Status'],...selected.map(st=>[st.admission_no||'',((st.first_name||'')+' '+(st.last_name||'')).trim(),sectionName,''])];
-   const csv='\\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\\r\\n')+'\\r\\n';
+   const csv='\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n';
    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
    const url=URL.createObjectURL(blob);
    const a=document.createElement('a');
