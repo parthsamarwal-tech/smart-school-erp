@@ -319,7 +319,7 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
     const header=['Student Code','Student Name','Class','Section','Subject Name','Maximum Marks','Obtained Marks']
     const data=[header,...classStudents.flatMap(st=>classSubjects.map(sub=>[
      st.admission_no||'',((st.first_name||'')+' '+(st.last_name||'')).trim(),
-     className,sectionName,sub.name,sub.max_marks??100,''
+     className,sectionName,sub.name,selectedExam.max_marks??100,''
     ]))]
     const csv='\uFEFF'+data.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n'
     const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'})
@@ -377,8 +377,8 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
     const student=students.find(x=>String(x.admission_no||x.student_code||'').trim().toLowerCase()===code.toLowerCase())
     const subject=subjectMaster.find(x=>String(x.class_id)===String(bulkClassId)&&normalizeSubject(String(x.name||''))===normalizeSubject(subjectName))
     const selectedClassName=examClasses.find(x=>x.id===bulkClassId)?.name||''
-    const max=Number(maxText),got=Number(gotText),configuredMax=Number(subject?.max_marks??100),key=[code,subjectName].map(x=>x.toLowerCase()).join('::')
-    const issue=!code?'Student Code is required':!student?'Student Code not found':student.class_id!==bulkClassId||student.section_id!==bulkSectionId?'Student is outside selected class/section':!name?'Student Name is required':name.toLowerCase()!==((student.first_name||'')+' '+(student.last_name||'')).trim().toLowerCase()?'Student Name does not match Student Code':!classText||classText.toLowerCase()!==selectedClassName.trim().toLowerCase()?'Class does not match selected class':!section||section.toLowerCase()!==selectedSection.trim().toLowerCase()?'Section does not match selected section':!subject?'Subject not found in selected class':duplicates.has(key)?'Duplicate student + subject row':!Number.isFinite(max)||max<=0?'Maximum Marks must be greater than zero':max!==configuredMax?'Maximum Marks does not match the subject master':gotText===''?'Obtained Marks is required':!Number.isFinite(got)||got<0||got>max?'Obtained Marks must be between 0 and Maximum Marks':''
+    const max=Number(maxText),got=Number(gotText),examMaximum=Number(selectedExam.max_marks??100),key=[code,subjectName].map(x=>x.toLowerCase()).join('::')
+    const issue=!code?'Student Code is required':!student?'Student Code not found':student.class_id!==bulkClassId||student.section_id!==bulkSectionId?'Student is outside selected class/section':!name?'Student Name is required':name.toLowerCase()!==((student.first_name||'')+' '+(student.last_name||'')).trim().toLowerCase()?'Student Name does not match Student Code':!classText||classText.toLowerCase()!==selectedClassName.trim().toLowerCase()?'Class does not match selected class':!section||section.toLowerCase()!==selectedSection.trim().toLowerCase()?'Section does not match selected section':!subject?'Subject not found in selected class':duplicates.has(key)?'Duplicate student + subject row':!Number.isFinite(max)||max<=0?'Maximum Marks must be greater than zero':max!==examMaximum?'Maximum Marks must match the selected exam maximum ('+examMaximum+').':gotText===''?'Obtained Marks is required':!Number.isFinite(got)||got<0||got>max?'Obtained Marks must be between 0 and Maximum Marks':''
     return {line,student_code:code,student_name:name,class_name:classText,section,subject:subjectName,maximum_marks:maxText,obtained_marks:gotText,student_id:student?.id,subject_id:subject?.id,valid:!issue,issue}
    })
    setBulkPreview(preview);setNotice(preview.filter(x=>x.valid).length+' valid rows ready; '+preview.filter(x=>!x.valid).length+' rows need correction.')
