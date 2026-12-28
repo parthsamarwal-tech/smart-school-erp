@@ -1,0 +1,165 @@
+/* Phase 2 — unified shell, responsive navigation and accessible controls.
+   Presentation-only layer: no route, data or authorization behavior is changed. */
+:root{
+  --erp2-ink:#172642;
+  --erp2-muted:#71809a;
+  --erp2-line:#e5eaf3;
+  --erp2-canvas:#f5f7fc;
+  --erp2-brand:#4f46e5;
+  --erp2-brand-soft:#eef0ff;
+  --erp2-radius:15px;
+}
+html{scroll-padding-top:84px}
+body{min-width:320px}
+.app{min-width:0;overflow-x:clip}
+.app .sidebar{
+  width:252px;
+  padding:18px 13px 14px;
+  background:linear-gradient(180deg,#171d3e 0%,#202a54 54%,#172e4d 100%);
+  box-shadow:8px 0 28px rgba(20,31,70,.09);
+}
+.app .brand{padding:5px 8px 18px}
+.app .brand b{font-size:14px;letter-spacing:-.25px}
+.app .brand small{font-size:10px;letter-spacing:.55px}
+.app .school-switch{border-radius:13px;background:rgba(255,255,255,.065)}
+.app .sidebar nav{gap:3px;padding:5px 1px 12px;scrollbar-width:thin}
+.app .nav{
+  min-height:40px;
+  padding:8px 10px;
+  border-radius:10px;
+  font-size:11px;
+  font-weight:650;
+  letter-spacing:.05px;
+}
+.app .nav span{font-size:16px}
+.app .nav.active{
+  color:#fff;
+  background:linear-gradient(100deg,rgba(111,119,255,.34),rgba(111,119,255,.12));
+  border-color:rgba(183,188,255,.22);
+  box-shadow:inset 3px 0 #a5b4fc;
+}
+.app .nav:focus-visible,.app .sidebar-toggle:focus-visible,.app .global-module-search:focus-within{
+  outline:3px solid rgba(129,140,248,.35);
+  outline-offset:2px;
+}
+.app .content{
+  min-width:0;
+  margin-left:252px;
+  padding:26px clamp(16px,2.8vw,40px) 20px;
+  transition:margin-left .2s ease,padding .2s ease;
+}
+.app .content>header.app-topbar{
+  min-width:0;
+  margin:-26px calc(clamp(16px,2.8vw,40px)*-1) 24px;
+  padding:15px clamp(16px,2.8vw,40px);
+  gap:16px;
+  border-bottom:1px solid rgba(225,231,242,.9);
+  background:rgba(249,250,255,.92);
+  backdrop-filter:blur(18px);
+}
+.app .app-topbar-title{gap:12px}
+.app .app-topbar-title>div{min-width:0}
+.app .app-topbar-title h1{
+  overflow:hidden;
+  max-width:min(48vw,620px);
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:clamp(19px,1.8vw,25px);
+  letter-spacing:-.65px;
+}
+.app .sidebar-toggle{
+  width:39px;height:39px;border:1px solid #e0e5f0;border-radius:11px;
+  color:#4b55a5;background:#fff;box-shadow:0 3px 10px rgba(30,41,75,.04);
+}
+.app .sidebar-toggle:hover{border-color:#b8bdf3;background:#f6f6ff}
+.app .global-module-search{
+  width:clamp(190px,24vw,310px);
+  height:39px;border-color:#e0e5f0;border-radius:11px;
+  box-shadow:0 3px 10px rgba(30,41,75,.035);
+}
+.app .global-module-search input{font-size:11px}
+.app .user-chip{max-width:min(280px,24vw);font-size:10px}
+.app .panel,.app .dash-card,.app .dash-quick{min-width:0}
+.app .dash-kpis{gap:12px}
+.app .dash-kpi{min-height:104px;padding:15px 16px;border-radius:14px}
+.app .dash-kpi b{font-size:clamp(20px,2vw,25px)}
+.app .dash-kpi>div{min-width:0}
+.app .dash-kpi span,.app .dash-kpi small{overflow-wrap:anywhere}
+.app .table-wrap{max-width:100%;overscroll-behavior-x:contain}
+.app table{min-width:620px}
+.app .panel-head{flex-wrap:wrap}
+.app input,.app select,.app textarea{max-width:100%}
+.app .modal-backdrop{z-index:60}
+.app .modal{max-width:calc(100vw - 28px)}
+.app .notice,.app .error{overflow-wrap:anywhere}
+.app-sidebar-collapsed .sidebar{width:76px;padding-inline:9px}
+.app-sidebar-collapsed .content{margin-left:76px}
+.app-sidebar-collapsed .sidebar .brand{justify-content:center;padding-inline:0}
+.app-sidebar-collapsed .sidebar .school-switch{padding:10px 4px;text-align:center}
+.app-sidebar-collapsed .sidebar .nav{justify-content:center;padding-inline:7px}
+.app-sidebar-collapsed .sidebar .nav span{width:auto;font-size:18px}
+.app-sidebar-collapsed .sidebar .signout{font-size:0;padding:11px 4px}
+@media(max-width:1080px) and (min-width:761px){
+  .app .sidebar{width:224px}
+  .app .content{margin-left:224px}
+  .app .global-module-search{width:205px}
+  .app .user-chip{max-width:190px}
+}
+@media(max-width:760px){
+  .app .sidebar,.app:not(.app-sidebar-collapsed) .sidebar{
+    position:relative;inset:auto;z-index:5;
+    display:flex;width:100%;height:auto;max-height:none;overflow:visible;
+    padding:10px 12px 8px;border-right:0;border-bottom:1px solid rgba(255,255,255,.1);
+    border-radius:0;box-shadow:0 5px 18px rgba(22,30,67,.10);
+  }
+  .app .sidebar .brand{padding:2px 5px 10px}
+  .app .sidebar .school-switch{margin:8px 0;padding:8px 10px}
+  .app .sidebar nav{
+    display:flex;flex:0 0 auto;flex-direction:row;gap:6px;
+    overflow-x:auto;overflow-y:hidden;padding:3px 1px 8px;
+    scrollbar-width:thin;
+  }
+  .app .sidebar .nav{flex:0 0 auto;width:auto;min-height:37px;padding:7px 10px;white-space:nowrap}
+  .app .sidebar .nav.active{box-shadow:inset 0 -3px #a5b4fc}
+  .app .sidebar .signout{align-self:flex-end;min-height:34px;margin-top:5px;padding:0 13px}
+  .app .content,.app:not(.app-sidebar-collapsed) .content{
+    width:100%;margin:0;padding:16px 13px 14px;
+  }
+  .app .content>header.app-topbar{
+    position:relative;top:auto;display:flex;flex-wrap:wrap;align-items:flex-start;
+    margin:-16px -13px 17px;padding:13px;
+  }
+  .app .app-topbar-title{width:100%;gap:9px}
+  .app .app-topbar-title h1{max-width:calc(100vw - 105px);font-size:20px}
+  .app .app-topbar-actions{width:100%;justify-content:space-between;gap:9px}
+  .app .global-module-search{width:min(58%,360px);min-width:0}
+  .app .user-chip{max-width:40%;font-size:9px}
+  .app .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .app .dash-main-grid,.app .dash-lower-grid{grid-template-columns:1fr}
+  .app .panel{padding:16px}
+  .app .form-grid{grid-template-columns:1fr}
+  .app .student-modal{padding:16px}
+  .app-sidebar-collapsed .sidebar{
+    width:100%;height:auto;max-height:0;overflow:hidden;padding:0;
+    border:0;box-shadow:none;
+  }
+  .app-sidebar-collapsed .content{margin:0}
+}
+@media(max-width:460px){
+  .app .content{padding-inline:10px}
+  .app .content>header.app-topbar{margin-inline:-10px;padding-inline:10px}
+  .app .app-topbar-actions{align-items:stretch}
+  .app .global-module-search{width:100%;flex:1}
+  .app .user-chip{max-width:44%;padding:7px 8px}
+  .app .dash-kpi{min-height:94px;padding:11px}
+  .app .dash-kpi b{font-size:19px}
+  .app .dash-kpi i{width:31px;height:31px}
+  .app .panel{padding:13px}
+  .app .panel-head{align-items:stretch}
+  .app .panel-head>.primary{width:100%}
+  .app .modal-backdrop{padding:8px}
+  .app .modal{max-width:calc(100vw - 16px);max-height:94dvh;padding:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  .app *,.app *:before,.app *:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
