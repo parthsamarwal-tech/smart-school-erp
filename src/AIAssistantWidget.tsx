@@ -4,7 +4,7 @@ type ChatMessage = { role: 'user' | 'assistant'; content: string }
 type WriteAction = 'create_student' | 'mark_attendance' | 'create_homework'
 type Preview = { write_action: WriteAction; school_id: string; data: Record<string, unknown> }
 
-const endpoint = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/smart-school-ai'
+const endpoint = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/smart-school-ai`
 
 export default function AIAssistantWidget({ schoolId }: { schoolId: string }) {
   const [open, setOpen] = useState(false)
