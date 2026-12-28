@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-type ChatMessage = { role: 'user' | 'assistant'; content: string }
+type ChatMessage = { role: 'user' | 'assistant'; content: string }\ntype ReadAction = 'students_summary' | 'attendance_summary' | 'fees_summary' | 'employees_summary'
 
 const endpoint = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/smart-school-ai`
 
@@ -57,7 +57,7 @@ export default function AIAssistantWidget() {
           Authorization: `Bearer ${session.access_token}`,
           apikey: import.meta.env.VITE_SUPABASE_ANON_KEY as string,
         },
-        body: JSON.stringify({ messages: next.slice(-12) }),
+        body: JSON.stringify({ messages: next.slice(-12), ...(action ? { action } : {}) }),
       })
       const payload = await response.json()
       if (!response.ok) throw new Error(payload.error || 'AI Assistant could not respond. Please try again.')
@@ -114,6 +114,12 @@ export default function AIAssistantWidget() {
           {busy && <div className="ai-message assistant ai-typing">Thinking…</div>}
           <div ref={bottomRef} />
         </div>
+        <div className="ai-assistant-actions">
+          <button type="button" disabled={busy} onClick={() => void sendMessage('Hamare school mein total students kitne hain?', 'students_summary')}>Students</button>
+          <button type="button" disabled={busy} onClick={() => void sendMessage('Aaj ki attendance summary batao.', 'attendance_summary')}>Attendance</button>
+          <button type="button" disabled={busy} onClick={() => void sendMessage('Fees collection aur pending balance summary batao.', 'fees_summary')}>Fees</button>
+          <button type="button" disabled={busy} onClick={() => void sendMessage('Total employees kitne hain?', 'employees_summary')}>Employees</button>
+        </div>
         {error && <p className="ai-assistant-error">{error}</p>}
         <form className="ai-assistant-compose" onSubmit={event => { event.preventDefault(); void sendMessage() }}>
           <button type="button" className={listening ? 'active' : ''} onClick={startVoice} aria-label="Voice input" title="Speak">🎙</button>
@@ -143,7 +149,7 @@ export default function AIAssistantWidget() {
         .ai-message.user{align-self:flex-end;background:#087e78;color:#fff;border-bottom-right-radius:4px}
         .ai-speak{border:0;background:transparent;padding:0;cursor:pointer;font-size:12px}
         .ai-typing{color:#71839a;font-style:italic}
-        .ai-assistant-error{margin:0;padding:8px 13px;background:#fff1f0;color:#b42318;font-size:11px}
+        .ai-assistant-actions{display:flex;gap:6px;flex-wrap:wrap;padding:8px 11px 0}.ai-assistant-actions button{border:1px solid #cfe2e8;border-radius:16px;padding:6px 9px;background:#f0f8f8;color:#126b68;font-size:10px;font-weight:700;cursor:pointer}.ai-assistant-actions button:disabled{opacity:.5;cursor:not-allowed}\n        .ai-assistant-error{margin:0;padding:8px 13px;background:#fff1f0;color:#b42318;font-size:11px}
         .ai-assistant-compose{display:flex;gap:7px;align-items:center;padding:11px;border-top:1px solid #e8eef4}
         .ai-assistant-compose input{flex:1;min-width:0;border:1px solid #dbe4ee;border-radius:22px;padding:11px 13px;font:12px 'DM Sans',sans-serif}
         .ai-assistant-compose button{width:38px;height:38px;border:0;border-radius:50%;background:#087e78;color:white;cursor:pointer;font-size:15px}
