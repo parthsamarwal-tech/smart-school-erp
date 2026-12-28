@@ -150,7 +150,7 @@ export default function App() {
    supabase.from('students').select('id,admission_no,first_name,last_name,status,class_id,section_id,created_at').eq('school_id',schoolId).is('deleted_at',null).order('created_at',{ascending:false}),
    supabase.from('fee_structures').select('id,name,class_id,currency,fee_structure_items(id,fee_head,amount,frequency)').eq('school_id',schoolId).order('created_at',{ascending:false}),
    supabase.from('classes').select('id,name').eq('school_id',schoolId).order('sort_order'),
-   supabase.from('sections').select('id,name,class_id').order('name'),
+   supabase.from('sections').select('id,name,class_id,classes!inner(school_id)').eq('classes.school_id',schoolId).order('name'),
    supabase.from('fee_invoices').select('total,paid').eq('school_id',schoolId),
    supabase.from('attendance').select('id,attendance_date,status').eq('school_id',schoolId).gte('attendance_date',new Date(Date.now()-6*86400000).toISOString().slice(0,10)).lte('attendance_date',new Date().toISOString().slice(0,10)).order('attendance_date'),
    supabase.from('employees').select('id').eq('school_id',schoolId).eq('status','active')
