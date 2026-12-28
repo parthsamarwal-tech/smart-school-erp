@@ -46,7 +46,9 @@ function ParentPortalView({email}:{email:string}){
  const [children,setChildren]=useState<any[]>([]),[docs,setDocs]=useState<any[]>([]),[certs,setCerts]=useState<any[]>([]),[hw,setHw]=useState<any[]>([]),[ptm,setPtm]=useState<any[]>([]),[inv,setInv]=useState<any[]>([]),[attendance,setAttendance]=useState<any[]>([]),[results,setResults]=useState<any[]>([]),[err,setErr]=useState(''),[busy,setBusy]=useState(true)
  useEffect(()=>{let ok=true;void(async()=>{
   if(!supabase){setErr('Supabase configuration is missing.');setBusy(false);return}
-  const {data:p,error:pe}=await supabase.from('parents').select('id').ilike('email',email)
+  const {data:{user},error:authError}=await supabase.auth.getUser()
+  if(authError||!user){if(ok){setErr('Please sign in again to access your family portal.');setBusy(false)}return}
+  const {data:p,error:pe}=await supabase.from('parents').select('id').eq('user_id',user.id)
   if(pe){if(ok){setErr(pe.message);setBusy(false)}return}
   const parentIds=(p||[]).map(x=>x.id)
   if(!parentIds.length){if(ok){setErr('No parent profile is linked to this login.');setBusy(false)}return}
@@ -92,7 +94,9 @@ function StudentPortalView({email}:{email:string}){
  const [s,setS]=useState<any>(null),[docs,setDocs]=useState<any[]>([]),[certs,setCerts]=useState<any[]>([]),[hw,setHw]=useState<any[]>([]),[ptm,setPtm]=useState<any[]>([]),[inv,setInv]=useState<any[]>([]),[fees,setFees]=useState<any[]>([]),[attendance,setAttendance]=useState<any[]>([]),[results,setResults]=useState<any[]>([]),[err,setErr]=useState(''),[busy,setBusy]=useState(true)
  useEffect(()=>{let ok=true;void(async()=>{
   if(!supabase){setErr('Supabase configuration is missing.');setBusy(false);return}
-  const {data:x,error:e}=await supabase.from('students').select('id,school_id,admission_no,first_name,last_name,class_id,id_card_token').ilike('portal_email',email).is('deleted_at',null).maybeSingle()
+  const {data:{user},error:authError}=await supabase.auth.getUser()
+  if(authError||!user?.email){if(ok){setErr('Please sign in again to access your student portal.');setBusy(false)}return}
+  const {data:x,error:e}=await supabase.from('students').select('id,school_id,admission_no,first_name,last_name,class_id,id_card_token').ilike('portal_email',user.email).is('deleted_at',null).maybeSingle()
   if(e||!x){if(ok){setErr(e?.message||'Student email is not linked by the school.');setBusy(false)}return}
   const [h,m,i,f,a,r,d,ct]=await Promise.all([
    x.class_id?supabase.from('homework').select('id,title,description,due_date').eq('school_id',x.school_id).eq('class_id',x.class_id).order('due_date'):Promise.resolve({data:[],error:null}),
