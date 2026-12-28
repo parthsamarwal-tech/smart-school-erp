@@ -82,13 +82,13 @@ function ParentPortalView({email}:{email:string}){
   if(subjectRows.error||examRows.error)setErr(subjectRows.error?.message||examRows.error?.message||'Unable to load result names.')
   const subjectNames=new Map((subjectRows.data||[]).map((x:any)=>[x.id,x.name]))
   const examNames=new Map((examRows.data||[]).map((x:any)=>[x.id,x.name]))
-  const namedResults=marks.map((x:any)=>({...x,subject_name:subjectNames.get(x.subject_id)||'Subject',exam_name:examNames.get(x.exam_id)||'Exam'}))
+  const namedResults=marks.map((x:any)=>({...x,subject_name:subjectNames.get(x.subject_id)||'—',exam_name:examNames.get(x.exam_id)||'Exam'}))
   setChildren(studentRows||[]);setInv(feeRows.data||[]);setResults(namedResults);setBusy(false)
  })();return()=>{ok=false}},[email])
  const schoolId=children[0]?.school_id||''
  return <section className="panel"><h3>Parent Portal</h3><p className="muted">Only your linked child’s details, results, progress and fee information.</p>{err&&<p className="error">{err}</p>}{busy?<p>Loading your child’s information…</p>:<>
   <h4>Student Details</h4><div className="table-wrap"><table><thead><tr><th>Admission No.</th><th>Student</th><th>Class ID</th></tr></thead><tbody>{children.map(x=><tr key={x.id}><td>{x.admission_no}</td><td>{x.first_name} {x.last_name||''}</td><td>{x.class_id||'—'}</td></tr>)}</tbody></table></div>{!children.length&&<p className="empty">No student is linked to this parent account yet.</p>}
-  <h4>Result & Progress Report</h4><div className="table-wrap"><table><thead><tr><th>Student</th><th>Exam</th><th>Subject</th><th>Marks</th><th>Maximum</th><th>Progress</th><th>Remarks</th></tr></thead><tbody>{results.map(x=><tr key={x.id}><td>{children.find(ch=>ch.id===x.student_id)?.first_name||'Student'}</td><td>{x.exam_name||'Exam'}</td><td>{x.subject_name||'—'}</td><td>{x.marks_obtained}</td><td>{x.max_marks}</td><td>{Number(x.max_marks)>0?((Number(x.marks_obtained)/Number(x.max_marks))*100).toFixed(1)+'%':'—'}</td><td>{x.remarks||'—'}</td></tr>)}</tbody></table></div>{!results.length&&<p className="empty">No published results available.</p>}
+  <h4>Result & Progress Report</h4><div className="table-wrap"><table><thead><tr><th>Student</th><th>Exam</th><th>Subject Name</th><th>Marks</th><th>Maximum</th><th>Progress</th><th>Remarks</th></tr></thead><tbody>{results.map(x=><tr key={x.id}><td>{children.find(ch=>ch.id===x.student_id)?.first_name||'Student'}</td><td>{x.exam_name||'Exam'}</td><td>{x.subject_name||'—'}</td><td>{x.marks_obtained}</td><td>{x.max_marks}</td><td>{Number(x.max_marks)>0?((Number(x.marks_obtained)/Number(x.max_marks))*100).toFixed(1)+'%':'—'}</td><td>{x.remarks||'—'}</td></tr>)}</tbody></table></div>{!results.length&&<p className="empty">No published results available.</p>}
   <h4>Fee Details</h4><div className="table-wrap"><table><thead><tr><th>Student</th><th>Invoice</th><th>Due date</th><th>Installment</th><th>Total</th><th>Paid</th><th>Outstanding</th><th>Status</th></tr></thead><tbody>{inv.map(x=><tr key={x.id}><td>{children.find(ch=>ch.id===x.student_id)?.first_name||'Student'}</td><td>{x.invoice_no}</td><td>{x.due_date}</td><td>{x.installment_label||'—'}</td><td>₹{Number(x.total||0).toLocaleString('en-IN')}</td><td>₹{Number(x.paid||0).toLocaleString('en-IN')}</td><td>₹{Math.max(0,Number(x.total||0)-Number(x.paid||0)).toLocaleString('en-IN')}</td><td>{x.status}</td></tr>)}</tbody></table></div>{!inv.length&&<p className="empty">No fee details available.</p>}
  </>}
  {schoolId&&<AIAssistantWidget schoolId={schoolId} parentMode />}
@@ -114,12 +114,18 @@ function StudentPortalView({email}:{email:string}){
   ])
   if(!ok)return
   const q=h.error||m.error||i.error||f.error||a.error||r.error||d.error||ct.error;if(q)setErr(q.message)
-  setS(x);setHw(h.data||[]);setPtm(m.data||[]);setInv(i.data||[]);setFees(f.data||[]);setAttendance(a.data||[]);setResults(r.data||[]);setDocs(d.data||[]);setCerts(ct.data||[]);setBusy(false)
+  const studentMarks=r.data||[]
+  const subjectIds=[...new Set(studentMarks.map((row:any)=>row.subject_id).filter(Boolean))]
+  const subjectLookup=subjectIds.length?await supabase.from('subjects').select('id,name').in('id',subjectIds):{data:[],error:null}
+  if(subjectLookup.error)setErr(subjectLookup.error.message)
+  const subjectNames=new Map((subjectLookup.data||[]).map((row:any)=>[row.id,row.name]))
+  const namedStudentMarks=studentMarks.map((row:any)=>({...row,subject_name:subjectNames.get(row.subject_id)||'—'}))
+  setS(x);setHw(h.data||[]);setPtm(m.data||[]);setInv(i.data||[]);setFees(f.data||[]);setAttendance(a.data||[]);setResults(namedStudentMarks);setDocs(d.data||[]);setCerts(ct.data||[]);setBusy(false)
  })();return()=>{ok=false}},[email])
  return <section className="panel"><h3>Student portal</h3><p className="muted">Personal school workspace · {email}</p>{err&&<p className="error">{err}</p>}{busy?<p>Loading…</p>:s&&<>
   <h4>{s.first_name} {s.last_name||''} · {s.admission_no}</h4>
   <h4>Attendance</h4><div className="table-wrap"><table><thead><tr><th>Date</th><th>Status</th></tr></thead><tbody>{attendance.map(x=><tr key={x.id}><td>{x.attendance_date}</td><td>{x.status}</td></tr>)}</tbody></table></div>{!attendance.length&&<p className="empty">No attendance records available.</p>}
-  <h4>Published examination results</h4><div className="table-wrap"><table><thead><tr><th>Exam ID</th><th>Subject ID</th><th>Marks</th><th>Maximum</th><th>Percentage</th><th>Remarks</th></tr></thead><tbody>{results.map(x=><tr key={x.id}><td>{x.exam_id}</td><td>{x.subject_id||'—'}</td><td>{x.marks_obtained}</td><td>{x.max_marks}</td><td>{Number(x.max_marks)>0?((Number(x.marks_obtained)/Number(x.max_marks))*100).toFixed(1)+'%':'—'}</td><td>{x.remarks||'—'}</td></tr>)}</tbody></table></div>{!results.length&&<p className="empty">No published results available.</p>}
+  <h4>Published examination results</h4><div className="table-wrap"><table><thead><tr><th>Exam ID</th><th>Subject Name</th><th>Marks</th><th>Maximum</th><th>Percentage</th><th>Remarks</th></tr></thead><tbody>{results.map(x=><tr key={x.id}><td>{x.exam_id}</td><td>{x.subject_name||'—'}</td><td>{x.marks_obtained}</td><td>{x.max_marks}</td><td>{Number(x.max_marks)>0?((Number(x.marks_obtained)/Number(x.max_marks))*100).toFixed(1)+'%':'—'}</td><td>{x.remarks||'—'}</td></tr>)}</tbody></table></div>{!results.length&&<p className="empty">No published results available.</p>}
   <h4>Homework</h4><div className="table-wrap"><table><thead><tr><th>Title</th><th>Due</th><th>Description</th></tr></thead><tbody>{hw.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.due_date||'—'}</td><td>{x.description||'—'}</td></tr>)}</tbody></table></div>
   <h4>PTM</h4><div className="table-wrap"><table><thead><tr><th>Starts</th><th>Ends</th><th>Status</th><th>Notes</th></tr></thead><tbody>{ptm.map(x=><tr key={x.id}><td>{new Date(x.starts_at).toLocaleString()}</td><td>{new Date(x.ends_at).toLocaleString()}</td><td>{x.status}</td><td>{x.notes||'—'}</td></tr>)}</tbody></table></div>
   <h4>Individual fee structure</h4><div className="table-wrap"><table><thead><tr><th>Fee head</th><th>Frequency</th><th>Amount</th></tr></thead><tbody>{fees.map(x=><tr key={x.id}><td>{x.fee_head}</td><td>{x.frequency}</td><td>₹{x.amount}</td></tr>)}</tbody></table></div>
