@@ -277,10 +277,19 @@ export default function App() {
    if(feeRowsError){setError('Student saved, but student fee details could not be saved: '+feeRowsError.message);setBusy(false);return}
   }
   if(student.parent_name.trim()){
-   const {data:parent,error:parentError}=await supabase.from('parents').insert({school_id:schoolId,full_name:student.parent_name.trim(),phone:student.parent_phone.trim()||null,email:student.parent_email.trim()||null}).select('id').single()
-   if(parentError){setError('Student saved; parent could not be linked: '+parentError.message);setBusy(false);return}
-   const {error:guardianError}=await supabase.from('student_guardians').insert({student_id:newStudent.id,parent_id:parent.id,relationship:student.relationship,is_primary:true})
-   if(guardianError){setError('Student and parent saved; guardian link failed: '+guardianError.message);setBusy(false);return}
+   if(student.parent_email.trim()){
+    const {data:{session:parentSession}}=await supabase.auth.getSession();
+    const {data:parentResult,error:parentAccountError}=await supabase.functions.invoke('invite-parent-account',{
+     body:{school_id:schoolId,student_id:newStudent.id,full_name:student.parent_name.trim(),email:student.parent_email.trim().toLowerCase(),phone:student.parent_phone.trim(),relationship:student.relationship}
+    });
+    if(parentAccountError||parentResult?.error){setError('Student saved, but parent account/link failed: '+(parentResult?.error||parentAccountError?.message||'Unknown error'));setBusy(false);return}
+    setNotice(parentResult?.invite_sent?'Parent account created; invitation email sent.':'Existing parent account linked to this student.');
+   }else{
+    const {data:parent,error:parentError}=await supabase.from('parents').insert({school_id:schoolId,full_name:student.parent_name.trim(),phone:student.parent_phone.trim()||null,email:null}).select('id').single()
+    if(parentError){setError('Student saved; parent profile could not be linked: '+parentError.message);setBusy(false);return}
+    const {error:guardianError}=await supabase.from('student_guardians').insert({student_id:newStudent.id,parent_id:parent.id,relationship:student.relationship,is_primary:true})
+    if(guardianError){setError('Student and parent saved; guardian link failed: '+guardianError.message);setBusy(false);return}
+   }
   }
   setShowStudent(false);setEditingStudentId('');setEditingParentId('');setStudent(blankStudent);setFeeId('');setStudentFeeMode('existing');setFee(blankFee);setNotice('Admission number '+newStudent.admission_no+' generated automatically. Student record and individual fee details saved'+(student.parent_name.trim()?' with guardian details.':'.'));await refreshStudents();setBusy(false)
  }
