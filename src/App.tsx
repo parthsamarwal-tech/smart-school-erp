@@ -5,6 +5,7 @@ import ParentQueries from './ParentQueries'
 import GovernmentResources from './GovernmentResources'
 import MasterManagement from './MasterManagement'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import AIAssistantWidget from './AIAssistantWidget'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -342,4 +343,6 @@ export default function App() {
  </form></div>}
  {showFee&&<div className="modal-backdrop"><form className="modal wide" onSubmit={createFee}><div className="panel-head"><h3>Create fee structure</h3><button type="button" className="close" onClick={()=>setShowFee(false)}>×</button></div><label>Structure name<input required value={fee.name} onChange={e=>setFee({...fee,name:e.target.value})} placeholder="Class 1 annual fee"/></label><label>Class<select required value={fee.class_id} onChange={e=>setFee({...fee,class_id:e.target.value})}><option value="">Select class</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><h4>Fee heads</h4><p className="muted">Add your own fee heads and enter the amount and collection frequency. No default fee names or amounts are prefilled.</p><div className="table-wrap"><table><thead><tr><th>Fee head</th><th>Amount (₹)</th><th>Frequency</th><th></th></tr></thead><tbody>{fee.heads.map((h,i)=><tr key={i}><td><SchoolMasterSelect schoolId={schoolId} category="Fees & Finance" master="Fee Head Master" value={h.fee_head} onChange={value=>setFee({...fee,heads:fee.heads.map((x,j)=>j===i?{...x,fee_head:value}:x)})} placeholder="Select fee head" fallback={["Tuition Fee","Admission Fee","Annual Fee","Development Fee","Transport Fee","Computer Fee","Activity Fee","Examination Fee","Library Fee","Other Fee"]}/></td><td><input type="number" min="0" step="0.01" value={h.amount} onChange={e=>setFee({...fee,heads:fee.heads.map((x,j)=>j===i?{...x,amount:e.target.value}:x)})}/></td><td><SchoolMasterSelect schoolId={schoolId} category="Fees & Finance" master="Fee Frequency Master" value={h.frequency} onChange={value=>setFee({...fee,heads:fee.heads.map((x,j)=>j===i?{...x,frequency:value}:x)})} placeholder="Select frequency" fallback={["monthly","quarterly","half-yearly","annual","one-time"]}/></td><td><button type="button" className="close" onClick={()=>setFee({...fee,heads:fee.heads.filter((_,j)=>j!==i)})}>×</button></td></tr>)}</tbody></table></div><button type="button" className="secondary" onClick={()=>setFee({...fee,heads:[...fee.heads,{fee_head:'',amount:'',frequency:'monthly'}]})}>+ Add blank fee row</button><button className="primary" disabled={busy}>{busy?'Saving…':'Save fee structure'}</button></form></div>}
  </div>
+ <AIAssistantWidget />
+ </>
 }
