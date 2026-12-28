@@ -16,6 +16,7 @@ const checks = [
   ['Admission transitions are role and state guarded', operational.includes('const transitions:Record<string,string[]>') && operational.includes('converted_student_id')],
   ['Exam lifecycle is role and state guarded', operational.includes('Planned → Ongoing → Completed → Published')],
   ['Payroll approval and payment transitions are guarded', operational.includes("row?.status==='draft'") && operational.includes("row?.status==='approved'&&status==='paid'")],
+  ['Mobile attendance is restricted to HR/admin roles', operational.includes('const canManageEmployeeAttendance=') && operational.includes('if(!canManageEmployeeAttendance)') && operational.includes('employee-to-account linking and matching database RLS restrictions')],
   ['Field validation covers required, numeric and email values', validation.includes('field.required') && validation.includes('Number.isFinite(number)') && validation.includes("field.type === 'email'")],
   ['Date range validation prevents end before start', validation.includes('ends < starts')],
   ['Payroll payslip action remains in the application', app.includes('View / Print Payslip')],
