@@ -300,7 +300,7 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
     if(Array.isArray(selectedExam.applicable_class_ids)&&selectedExam.applicable_class_ids.length&&!selectedExam.applicable_class_ids.includes(bulkClassId)){fail('Selected exam is not assigned to the selected class.');return}
     // Fetch current school-scoped records at click time rather than relying on possibly stale component state.
     const [studentResult,subjectResult]=await Promise.all([
-     client.from('students').select('id,admission_no,student_code,first_name,last_name,class_id,section_id').eq('school_id',schoolId).order('first_name'),
+     client.from('students').select('id,admission_no,first_name,last_name,class_id,section_id').eq('school_id',schoolId).is('deleted_at',null).order('first_name'),
      client.from('subjects').select('id,name,class_id,max_marks,passing_marks').eq('school_id',schoolId).order('name')
     ])
     if(studentResult.error){fail('Students could not be loaded: '+studentResult.error.message);return}
@@ -318,7 +318,7 @@ export default function OperationalModule({ module, schoolId, role }: { module: 
     if(!sectionName||!className){fail('Class or section details are missing. Refresh the examination page and select them again.');return}
     const header=['Student Code','Student Name','Class','Section','Subject Name','Maximum Marks','Obtained Marks']
     const data=[header,...classStudents.flatMap(st=>classSubjects.map(sub=>[
-     st.admission_no||st.student_code||'',((st.first_name||'')+' '+(st.last_name||'')).trim(),
+     st.admission_no||'',((st.first_name||'')+' '+(st.last_name||'')).trim(),
      className,sectionName,sub.name,sub.max_marks??100,''
     ]))]
     const csv='\uFEFF'+data.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n'
