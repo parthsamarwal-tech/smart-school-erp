@@ -101,3 +101,53 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(79,70,229,.4); o
 /* One type family for headings and figures across existing screens */
 .app.ds-app h1, .app.ds-app h2, .app.ds-app h3, .app.ds-app h4, .app.ds-app .content b, .app.ds-app .content strong, .modal h3, .modal h4 { font-family: var(--ds-font); }
 @media (min-width: 1200px) { .app.ds-app .dash-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+/* Register table */
+.app.ds-app .table-wrap:has(> .ds-table) { border: 0; overflow: visible; box-shadow: none; background: none; }
+.ds-table { min-width: 0; margin: 10px 0; text-align: left; }
+.ds-table-tools, .ds-table-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ds-table-tools input[type="search"] { flex: 1 1 200px; max-width: 320px; margin-right: auto; }
+.app.ds-app .ds-table input[type="search"], .app.ds-app .ds-table-pager select { width: auto; min-height: 36px; padding: 6px 10px; font-size: 12px; }
+.app.ds-app .ds-table input[type="search"] { width: 100%; }
+.ds-table-tools button, .ds-table-pager button, .ds-columns summary, .ds-view-toggle button { min-height: 36px; padding: 0 12px; border: 1px solid #d0d5dd; border-radius: 8px; background: var(--ds-surface); color: #334155; font: 600 12px var(--ds-font); cursor: pointer; }
+.ds-table button:disabled { opacity: .45; cursor: default; }
+.ds-columns { position: relative; }
+.ds-columns summary { display: flex; align-items: center; list-style: none; }
+.ds-columns > div { position: absolute; z-index: 15; right: 0; top: calc(100% + 4px); display: grid; gap: 4px; min-width: 200px; max-height: 260px; overflow: auto; padding: 10px; background: var(--ds-surface); border: 1px solid var(--ds-border); border-radius: var(--ds-radius); box-shadow: 0 12px 32px rgba(15,23,42,.14); }
+.app.ds-app .ds-columns label { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 500; }
+.app.ds-app .ds-columns input { width: 16px; height: 16px; min-height: 0; margin: 0; }
+.ds-table-scroll { overflow: auto; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface); }
+.app.ds-app .ds-table th button { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
+.ds-table-pager { justify-content: flex-end; margin: 8px 0 0; font-size: 12px; color: var(--ds-muted); }
+.ds-table-pager span { margin-right: auto; }
+.app.ds-app .ds-table-pager label { display: flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; }
+
+/* Admission board */
+.ds-view-toggle { display: flex; gap: 4px; }
+.ds-view-toggle button[aria-pressed="true"] { background: var(--ds-primary-soft); border-color: var(--ds-primary); color: var(--ds-primary-hover); }
+.ds-board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 8px; }
+.ds-column { display: flex; flex-direction: column; gap: 8px; min-height: 180px; padding: 10px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: #f8fafc; }
+.ds-column.droppable { border: 1px dashed var(--ds-primary); background: var(--ds-primary-soft); }
+.app.ds-app .ds-column h5 { display: flex; justify-content: space-between; margin: 0; font-size: 12px; }
+.ds-column article { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--ds-border); border-radius: 8px; background: var(--ds-surface); font-size: 12px; }
+.ds-column article[draggable="true"] { cursor: grab; }
+.ds-column small, .ds-column p { color: var(--ds-muted); font-size: 11px; margin: 0; }
+.app.ds-app .ds-column select { min-height: 34px; padding: 4px 8px; font-size: 12px; }
+
+/* Forms: two columns on desktop, one on mobile, in every module and modal */
+.app.ds-app .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.app.ds-app .form-grid > :is(button, p, h4) { grid-column: 1 / -1; justify-self: start; }
+@media (max-width: 640px) {
+  .app.ds-app .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .modal-backdrop { padding: 0; }
+  .app.ds-app .modal { width: 100%; max-height: 100dvh; min-height: 100dvh; border-radius: 0; }
+}
+
+/* Wide content scrolls inside its card instead of stretching the page */
+.app.ds-app .admissions-workspace { grid-template-columns: minmax(0, 1fr); }
+.app.ds-app .content .panel, .app.ds-app .admissions-workspace, .app.ds-app .admissions-workspace > *, .ds-board { min-width: 0; max-width: 100%; }
+@media (max-width: 640px) {
+  .app.ds-app .content .panel-head, .app.ds-app .content .panel-head > div { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .app.ds-app .content .panel-head input, .app.ds-app .content .panel-head select { min-width: 0; width: 100%; }
+}
+.app.ds-app .master-records-panel { grid-template-columns: minmax(0, 1fr); }

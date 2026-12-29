@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { createClient } from '@supabase/supabase-js'
+import DataTable from './shell/DataTable'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -119,9 +120,9 @@ export default function ParentQueries({ mode, email, schoolId = '' }: { mode: 'p
       <label>Description<textarea required rows={3} maxLength={4000} value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} placeholder="Describe your request"/></label>
       <button className="primary" disabled={busy || !parents.length}>{busy ? 'Submitting…' : 'Submit query'}</button>
     </form>}
-    <div className="table-wrap"><table><thead><tr><th>Created</th>{mode === 'staff' && <th>Parent</th>}<th>Student</th><th>Subject</th><th>Priority</th><th>Status</th><th>School response</th></tr></thead><tbody>
+    <div className="table-wrap"><DataTable name="parent-queries"><thead><tr><th>Created</th>{mode === 'staff' && <th>Parent</th>}<th>Student</th><th>Subject</th><th>Priority</th><th>Status</th><th>School response</th></tr></thead><tbody>
       {visible.map(q => <tr key={q.id}><td>{q.created_at ? new Date(q.created_at).toLocaleDateString() : '—'}</td>{mode === 'staff' && <td>{parentName(q.parent_id)}</td>}<td>{studentName(q.student_id)}</td><td><strong>{q.subject}</strong><div className="muted">{q.description}</div></td><td>{q.priority}</td><td>{mode === 'staff' ? <select disabled={busy} value={q.status} onChange={e => void updateStatus(q.id, e.target.value)}>{statuses.map(s => <option key={s} value={s}>{s.replaceAll('_', ' ')}</option>)}</select> : <span className="status">{String(q.status).replaceAll('_', ' ')}</span>}</td><td>{mode === 'staff' ? <><textarea rows={2} maxLength={4000} value={responseDraft[q.id] ?? q.staff_response ?? ''} onChange={e => setResponseDraft(d => ({ ...d, [q.id]: e.target.value }))} placeholder="Write response to parent"/><button type="button" className="secondary" disabled={busy} onClick={() => void saveResponse(q.id)}>Save response</button></> : <><div>{q.staff_response || 'Awaiting school response'}</div>{q.responded_at && <small className="muted">Responded {new Date(q.responded_at).toLocaleString()}</small>}</>}</td></tr>)}
-    </tbody></table></div>
+    </tbody></DataTable></div>
     {!visible.length && <p className="empty">{mode === 'parent' ? 'No support queries yet. Submit a query above when you need help.' : 'No parent queries match this filter.'}</p>}
   </section>
 }
