@@ -25,3 +25,23 @@ export function groupModules(modules: readonly NavModule[]) {
   if (rest.length) groups.push({ id: 'more', label: 'More', icon: 'grid', items: [], modules: rest })
   return groups.filter(group => group.modules.length)
 }
+
+// Menu visibility per role. This only tidies the menu: access to data is decided by Supabase RLS.
+const everyStaff = ['Dashboard', 'Settings']
+const roleModules: Record<string, string[]> = {
+  teacher: [...everyStaff, 'Students', 'Attendance', 'Academics', 'Examinations', 'Timetable', 'Homework', 'PTM', 'Parent Query'],
+  accountant: [...everyStaff, 'Fees', 'Accounts', 'Vendor GST & TDS', 'HR & Payroll', 'MIS Reports'],
+  admission_manager: [...everyStaff, 'Admissions', 'Students', 'Parents', 'Student Documents', 'Certificates'],
+  hr_manager: [...everyStaff, 'HR & Payroll', 'Employee Attendance', 'Leave Management'],
+  librarian: [...everyStaff, 'Library'],
+  transport_manager: [...everyStaff, 'Transport'],
+  store_manager: [...everyStaff, 'Inventory', 'Vendor GST & TDS'],
+  receptionist: [...everyStaff, 'Admissions', 'Students', 'Parents', 'PTM', 'Parent Query'],
+  student: ['Student Portal'],
+}
+
+// Owners, admins, principals and accounts without a known role keep the full menu.
+export function modulesForRole<T extends NavModule>(role: string, modules: readonly T[]): readonly T[] {
+  const allowed = roleModules[role]
+  return allowed ? modules.filter(([name]) => allowed.includes(name)) : modules
+}

@@ -151,3 +151,18 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(79,70,229,.4); o
   .app.ds-app .content .panel-head input, .app.ds-app .content .panel-head select { min-width: 0; width: 100%; }
 }
 .app.ds-app .master-records-panel { grid-template-columns: minmax(0, 1fr); }
+
+/* Selection column, register actions and dashboard insights */
+.app.ds-app .ds-table .ds-check { width: 36px; padding-right: 0; }
+.app.ds-app .ds-table .ds-check input { width: 16px; height: 16px; min-height: 0; margin: 0; cursor: pointer; }
+.ds-register-actions { display: flex; justify-content: flex-end; padding: 6px 0; }
+.ds-stats, .ds-charts { display: grid; gap: 12px; margin-bottom: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.ds-charts { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.app.ds-app .ds-insights .panel { margin: 0; }
+.ds-stats small, .ds-stats span { display: block; font-size: 12px; color: var(--ds-muted); }
+.ds-stats b { display: block; margin: 6px 0 2px; font-size: 26px; }
+.app.ds-app .ds-charts h3 { margin: 0 0 12px; font-size: 14px; }
+.ds-bars { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
+.ds-bars li { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 8px; }
+.ds-bars div { height: 8px; border-radius: 4px; background: #f1f5f9; }
+.ds-bars i { display: block; height: 100%; border-radius: 4px; background: var(--ds-primary); }
